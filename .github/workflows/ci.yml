@@ -148,6 +148,7 @@ jobs:
     timeout-minutes: 45
     env:
       WEBVIEW2_VERSION: "1.0.4370.26"
+      WEBVIEW2_NUPKG_URL: "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg"
       # SHA-256 of microsoft.web.webview2.1.0.4370.26.nupkg from nuget.org (recorded 2026-12-12).
       WEBVIEW2_NUPKG_SHA256: "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4" # DevSkim: ignore DS173237
     steps:
@@ -228,7 +229,7 @@ jobs:
           $dest = "vulpi/webview/thirdparty/webview2/$ver"
           New-Item -ItemType Directory -Force $dest | Out-Null
           $nupkg = Join-Path $env:RUNNER_TEMP "microsoft.web.webview2.$ver.nupkg"
-          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$ver/microsoft.web.webview2.$ver.nupkg" -OutFile $nupkg
+          Invoke-WebRequest $env:WEBVIEW2_NUPKG_URL -OutFile $nupkg
           $hash = (Get-FileHash $nupkg -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:WEBVIEW2_NUPKG_SHA256) { throw "WebView2 nupkg SHA-256 mismatch: $hash" }
           $zip = Join-Path $env:RUNNER_TEMP "webview2.$ver.zip"
