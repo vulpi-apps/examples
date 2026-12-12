@@ -1,18 +1,19 @@
 # IPC echo example
 
-Dispatches an `echo` command through a local `Router` that mirrors
-`vulpi.ipc.Router` (unknown and empty commands fail closed), gated by a
-deny-by-default `PermissionSet` that mirrors `vulpi.capabilities`
-(deny overrides allow). No webview or GUI is involved; the permission
-model here is a command-name-only simplification of Vulpi's
-window/command/origin capability check.
+Demonstrates real `vulpi.ipc.Router`, `vulpi.ipc.CommandSpec`, and
+deny-by-default `vulpi.capabilities.PermissionSet` over `vulpi.runtime`:
 
-Maturity: implemented and unit tested headless (`main_test.v`), including
-the capability deny test; not wired to a real webview bridge.
+- `main.v` wires `echo` onto `runtime.WebviewBackend` (serving an
+  interactive tester at `vulpi://app/index.html`) using real `vulpi.ipc`
+  and `vulpi.capabilities`.
+- `main_test.v` tests granted dispatch, deny-by-default, deny overrides
+  allow, unknown-command fail-closed, TypeScript binding export, and
+  `runtime.MockBackend` lifecycle.
 
-## Run
+## Run and test
 
 ```bash
-v run ipc-echo/   # prints echo:hello
 v test ipc-echo/
+v run ipc-echo/                # launches IPC Echo webview window
+xvfb-run -a v run ipc-echo/ -- --smoke
 ```

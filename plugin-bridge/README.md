@@ -1,35 +1,26 @@
 # plugin-bridge
 
-The first example that imports the **real** Vulpi modules instead of
-local mocks. It registers the actual `vulpi.plugins.adapters` commands
-(`fs`, `log`, `os`, `storage`, `i18n`, `http`) on a real `vulpi.ipc`
-router, gates them with a deny-by-default `vulpi.capabilities`
-permission set, and dispatches the same string payloads the webview
-bridge and the JavaScript SDK use. No window or webview is opened; in a
-real app the native bridge performs this dispatch for page calls.
+Demonstrates the real `vulpi.plugins.adapters` commands (`fs`, `storage`,
+`osinfo`, `i18n`, `http`, `log`, `process_info`) wired onto a real
+`vulpi.ipc.Router`, gated by a deny-by-default `vulpi.capabilities`
+`PermissionSet`, and hosted by `runtime.WebviewBackend` at
+`vulpi://app/index.html`.
 
 ## Setup
 
-The `vulpi.*` modules must resolve. With the root-module layout you can
-`v install --git https://github.com/vulpi-apps/vulpi`, or link the framework
-checkout root into `~/.vmodules` once (idempotent, reversible with
-`rm ~/.vmodules/vulpi`):
+Link the `vulpi` v0.14.0 checkout root into `~/.vmodules` once:
 
 ```bash
 ./setup.sh            # or: ./setup.sh /path/to/vulpi-apps/vulpi
 ```
 
-CI does the same thing against the pinned `v0.13.0` tag of
-[vulpi-apps/vulpi](https://github.com/vulpi-apps/vulpi).
+CI checks out `vulpi-apps/vulpi` at `ref: v0.14.0`.
 
 ## Run and test
 
 ```bash
-v run plugin-bridge/
 v test plugin-bridge/
+v run plugin-bridge/                   # launches Plugin Bridge webview
+v run plugin-bridge/ -- --headless     # CLI router dispatch only
+xvfb-run -a v run plugin-bridge/ -- --smoke
 ```
-
-The tests prove the granted commands round-trip through the real
-adapters, that an ungranted command (`fs.list`) is denied, and that an
-unknown command fails closed. The HTTP command uses an injected
-offline fetcher; the native allowlist still decides which hosts pass.

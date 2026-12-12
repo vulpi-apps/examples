@@ -1,74 +1,120 @@
-// Example minimal is the smallest Vulpi application example.
+// Example minimal is the smallest Vulpi v0.14.0 desktop application.
 //
-// It runs headless against a mock backend that mirrors the intended
-// vulpi.runtime lifecycle, so it needs no display, window, or webview.
+// It uses the canonical `build_app(backend runtime.Backend)` seam:
+// `main` passes a real `runtime.WebviewBackend` serving `vulpi://app/index.html`,
+// while `main_test.v` exercises the same app logic headlessly via
+// `runtime.MockBackend`.
 module main
 
-// MockBackend is a headless backend that prints each lifecycle step.
-//
-// It mirrors the sequence in vulpi's examples/minimal. vulpi.runtime now
-// exports its own MockBackend (window-id based); this local one keeps the
-// example runnable with no ~/.vmodules setup.
-pub struct MockBackend {
-pub mut:
-	// events records lifecycle events in order.
-	events []string
+import os
+import vulpi.capabilities
+import vulpi.ipc
+import vulpi.runtime
+
+const minimal_window = 'main'
+const minimal_origin = 'vulpi://app'
+const command_app_ping = 'app.ping'
+
+const minimal_html = '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vulpi Minimal</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+  main { max-width: 36rem; padding: 1.5rem; border-radius: 12px; background: #1e293b; border: 1px solid #334155; }
+  button { padding: 0.5rem 1rem; border-radius: 8px; border: none; background: #f97316; color: #0f172a; font-weight: 600; cursor: pointer; }
+  pre { background: #0f172a; padding: 0.75rem; border-radius: 8px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hello from Vulpi v0.14.0</h1>
+  <p>Served via <code>vulpi://app/index.html</code> over <code>runtime.WebviewBackend</code>.</p>
+  <button id="ping-btn" type="button">Ping Native V</button>
+  <pre id="output">Ready</pre>
+</main>
+<script>
+const out = document.getElementById("output");
+document.getElementById("ping-btn").addEventListener("click", async () => {
+  try {
+    const res = await window.__vulpi__.invoke("app.ping", "hello from webview");
+    out.textContent = res;
+  } catch (err) {
+    out.textContent = "Error: " + err.message;
+  }
+});
+if (window.__vulpi__ && typeof window.__vulpi__.listen === "function") {
+  window.__vulpi__.listen("app:ready", (payload) => {
+    out.textContent = "Event app:ready -> " + JSON.stringify(payload);
+  });
+}
+</script>
+</body>
+</html>'
+
+// minimal_permissions returns the deny-by-default capability set for this app.
+pub fn minimal_permissions() capabilities.PermissionSet {
+	mut perms := capabilities.new_permission_set()
+	perms.grant(capabilities.Capability{
+		window:  minimal_window
+		command: command_app_ping
+		scopes:  [minimal_origin]
+	})
+	return perms
 }
 
-// log records an event and prints it to stdout.
-fn (mut b MockBackend) log(event string) {
-	b.events << event
-	println('[mock] ${event}')
-}
-
-// create_window records and prints window creation.
-pub fn (mut b MockBackend) create_window(title string, width int, height int) {
-	b.log('window.create title="${title}" width=${width} height=${height}')
-}
-
-// create_webview records and prints webview creation.
-pub fn (mut b MockBackend) create_webview() {
-	b.log('webview.create backend=system (Linux WebKitGTK 4.1, macOS WKWebView, Windows WebView2)')
-}
-
-// load_html records and prints loading inline HTML into the webview.
-pub fn (mut b MockBackend) load_html(html string) {
-	b.log('webview.load_html bytes=${html.len}')
-}
-
-// show records and prints showing the window.
-pub fn (mut b MockBackend) show() {
-	b.log('window.show')
-}
-
-// run records and prints entering and leaving the runtime event loop.
-pub fn (mut b MockBackend) run() {
-	b.log('runtime.run event_loop=start')
-	b.log('runtime.run event_loop=stop')
-}
-
-// close records and prints teardown in reverse creation order.
-pub fn (mut b MockBackend) close() {
-	b.log('webview.destroy')
-	b.log('window.destroy')
-	b.log('runtime.shutdown')
-}
-
-// run_app runs the minimal application lifecycle against a backend.
-pub fn run_app(mut backend MockBackend) []string {
-	backend.log('runtime.init')
-	backend.create_window('Vulpi Minimal', 800, 600)
-	backend.create_webview()
-	backend.load_html('<!doctype html><title>Vulpi Minimal</title><h1>Hello from Vulpi</h1>')
-	backend.show()
-	backend.run()
-	backend.close()
-	return backend.events.clone()
+// build_app constructs the minimal application over `backend`.
+// When `backend` is a `runtime.WebviewBackend`, it also registers the
+// IPC command and capability grant on the native bridge router.
+pub fn build_app(backend runtime.Backend) !runtime.App {
+	mut app := runtime.new_app(runtime.AppConfig{
+		name:   'Vulpi Minimal'
+		title:  'Vulpi Minimal'
+		width:  800
+		height: 600
+	}, backend)!
+	perms := minimal_permissions()
+	app.register_command_handler(command_app_ping, fn [perms] (arg string) !string {
+		if !perms.check(command_app_ping, minimal_window, minimal_origin) {
+			return error('capabilities: command "${command_app_ping}" denied')
+		}
+		return 'pong:${arg}'
+	})!
+	mut b := backend
+	if mut b is runtime.WebviewBackend {
+		b.grant_capability(capabilities.Capability{
+			window:  minimal_window
+			command: command_app_ping
+			scopes:  [minimal_origin]
+		})
+		b.register_command(command_app_ping, fn (msg ipc.Message) !string {
+			return 'pong:${msg.payload}'
+		})
+	}
+	return app
 }
 
 // main is the program entry point.
 fn main() {
-	mut backend := MockBackend{}
-	events := run_app(mut backend)
-	println('minimal: completed ${events.len} lifecycle events (headless, no window opened)')
+	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
+	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
+		window_name:                minimal_window
+		url:                        '${minimal_origin}/index.html'
+		visible:                    !is_smoke
+		exit_on_last_window_closed: true
+		assets:                     {
+			'index.html': minimal_html.bytes()
+		}
+	}) or { panic(err) }
+	mut app := build_app(wb) or { panic(err) }
+	app.run() or { panic(err) }
+	if is_smoke {
+		reply := app.dispatch_command(command_app_ping, 'smoke') or { panic(err) }
+		app.emit('app:ready', '{"mode":"smoke"}') or { panic(err) }
+		app.shutdown() or { panic(err) }
+		println('minimal: smoke ok reply=${reply} state=${app.state} open=${wb.open_count()}')
+		return
+	}
+	wb.run() or { panic(err) }
 }

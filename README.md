@@ -1,45 +1,52 @@
-# Vulpi examples
+# Vulpi Examples (`v0.14.0`)
 
-Headless, testable example applications for [Vulpi](https://github.com/vulpi-apps/vulpi).
-No example opens a GUI, window, or webview. Each runs against local mocks
-or pure logic, so it works with no display.
+Reference desktop applications for [Vulpi](https://github.com/vulpi-apps/vulpi),
+built against the real `vulpi.*` (`v0.14.0`) modules using the canonical
+`build_app(backend runtime.Backend)` seam:
 
-## Maturity — honest status
+- Every `main.v` runs a real `runtime.WebviewBackend` (`WebKitGTK 4.1` on
+  Linux, `WKWebView` on macOS, `WebView2` on Windows) serving assets
+  from `vulpi://app/`.
+- Every `*_test.v` runs headlessly against `runtime.MockBackend` so
+  application logic, IPC routing, and capability policies run cleanly in
+  any terminal or CI runner without a display.
 
-All examples: **Implemented and unit tested (headless only), not released.**
-Most mirror the public contracts of vulpi v0.1.0 (`vulpi.runtime`
-MockBackend, `vulpi.ipc` Router, `vulpi.capabilities` deny-by-default)
-with local code. The exceptions are `plugin-bridge` and `notes`, which
-import the real `vulpi.*` modules through a `~/.vmodules/vulpi` link to
-the vulpi repo root (see `plugin-bridge/setup.sh`) and are tested against
-the actual modules, pinned to the vulpi v0.13.0 tag in CI. No example
-opens a native window or webview. Vulpi ships an installable root module
-layout (`v install --git https://github.com/vulpi-apps/vulpi`, root
-module `vulpi.*` since v0.8.0); replacing the remaining mocks with the
-real modules is a follow-up. Maturity stays at level 4 (unit tested,
-headless only); live GUI is not verified.
+## Reference applications
 
-| Example | What it shows | Tests |
+| Example | What it demonstrates | Tests |
 |---|---|---|
-| [minimal](minimal/) | Smallest lifecycle: init, window, webview, load, show, run, teardown | `minimal/main_test.v` |
-| [multi-window](multi-window/) | Runtime MockBackend creating and destroying 2 windows | `multi-window/main_test.v` |
-| [markdown-editor](markdown-editor/) | Pure markdown-to-HTML subset converter (no GUI editor) | `markdown-editor/markdown_test.v` |
-| [ipc-echo](ipc-echo/) | Router dispatch of `echo`, gated by deny-by-default capabilities | `ipc-echo/main_test.v` |
-| [plugin-bridge](plugin-bridge/) | Real `vulpi.plugins.adapters` commands on a real router, gated by capabilities (imports actual Vulpi modules, pinned to v0.13.0 in CI) | `plugin-bridge/main_test.v` |
-| [notes](notes/) | Real `vulpi.runtime` notes app: `notes.save`/`notes.list` on MockBackend, persisted via the storage plugin, simulated-restart proof (headless only, live GUI not verified) | `notes/main_test.v` |
+| [minimal](minimal/) | Smallest `runtime.WebviewBackend` app serving `vulpi://app/index.html` + `app.ping` IPC | `minimal/main_test.v` |
+| [multi-window](multi-window/) | Multi-window creation (`Main`, `Inspector`), `window.Window` state, `emit_all`, refcounted teardown | `multi-window/main_test.v` |
+| [markdown-editor](markdown-editor/) | Split-pane Markdown editor with XSS-safe converter and capability-gated `markdown.render` IPC | `markdown-editor/{markdown,main}_test.v` |
+| [ipc-echo](ipc-echo/) | Real `vulpi.ipc.Router`, `ipc.CommandSpec` TS bindings, and deny-by-default `capabilities.PermissionSet` | `ipc-echo/main_test.v` |
+| [plugin-bridge](plugin-bridge/) | Real `vulpi.plugins.adapters` (`fs`, `storage`, `osinfo`, `i18n`, `http`, `log`, `process_info`) | `plugin-bridge/main_test.v` |
+| [notes](notes/) | Persistent notes app backed by `vulpi.plugins.storage` + embedded `index.html` + restart tests | `notes/main_test.v` |
+| [desktop-notes-studio](desktop-notes-studio/) | Flagship workspace: `vulpi.config.json`, `ipc.Channel` streaming, `vulpi://ipc-bin/`, plugins, menus, tray & folder dialog | `desktop-notes-studio/main_test.v` |
 
-## Run and test
+## Setup
 
-On this machine follow the local V rule: check `pgrep -a -x v` first, run
-one V command at a time, with `VJOBS=1` under a 2 GiB scope.
+Install Vulpi or link a local `vulpi` (`v0.14.0`) checkout into `~/.vmodules`:
 
 ```bash
-pgrep -a -x v   # expect no output
-systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 env VJOBS=1 v test minimal/
-systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 env VJOBS=1 v run minimal/
+./plugin-bridge/setup.sh
 ```
 
-Repeat with `multi-window/`, `markdown-editor/`, or `ipc-echo/`.
+CI checks out `vulpi-apps/vulpi` at `ref: v0.14.0` and verifies formatting,
+headless tests, native compilation (Linux, macOS, Windows), and Xvfb
+`--smoke` runs across all seven examples.
+
+## Run and test locally
+
+Check `pgrep -a -x v` first, run from `~/.vmodules`, and serialize local V
+commands with `flock` and a 2 GiB memory scope:
+
+```bash
+pgrep -a -x v && exit 1
+cd ~/.vmodules && \
+  flock /tmp/vlang_science_v.lock \
+  systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=0 -p CPUQuota=150% \
+  /usr/bin/env VJOBS=1 v -no-parallel -cc gcc test /path/to/examples/desktop-notes-studio/
+```
 
 ## License
 
