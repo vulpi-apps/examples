@@ -31,11 +31,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (main)
+      - name: Checkout Vulpi (v0.15.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: main
+          ref: v0.15.0
           persist-credentials: false
           path: vulpi
 
@@ -194,11 +194,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (main)
+      - name: Checkout Vulpi (v0.15.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: main
+          ref: v0.15.0
           persist-credentials: false
           path: vulpi
 
@@ -240,11 +240,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (main)
+      - name: Checkout Vulpi (v0.15.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: main
+          ref: v0.15.0
           persist-credentials: false
           path: vulpi
 
