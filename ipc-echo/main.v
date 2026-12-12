@@ -137,6 +137,13 @@ pub fn build_app(backend runtime.Backend) !runtime.App {
 	return app
 }
 
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
 fn main() {
 	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
 	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
@@ -147,14 +154,29 @@ fn main() {
 		assets:                     {
 			'index.html': echo_html.bytes()
 		}
-	}) or { panic(err) }
-	mut app := build_app(wb) or { panic(err) }
-	app.run() or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
+	mut app := build_app(wb) or {
+		fail_exit(err)
+		return
+	}
+	app.run() or {
+		fail_exit(err)
+		return
+	}
 	if is_smoke {
-		res := app.dispatch_command(command_echo, 'hello') or { panic(err) }
-		app.shutdown() or { panic(err) }
+		res := app.dispatch_command(command_echo, 'hello') or {
+			fail_exit(err)
+			return
+		}
+		app.shutdown() or {
+			fail_exit(err)
+			return
+		}
 		println('ipc-echo: smoke ok result=${res} state=${app.state}')
 		return
 	}
-	wb.run() or { panic(err) }
+	wb.run() or { fail_exit(err) }
 }

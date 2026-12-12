@@ -27,22 +27,43 @@ fn default_studio_dirs(is_smoke bool) (string, string) {
 	return os.join_path(root, 'notes'), os.join_path(root, 'storage')
 }
 
-fn run_native_tray_or_menu_host(studio &StudioApp, wb &runtime.WebviewBackend, with_tray bool) {
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
+fn run_native_tray_or_menu_host(mut studio StudioApp, wb &runtime.WebviewBackend, with_tray bool) {
 	wv_cfg := wb.build_webview_config('Vulpi Desktop Notes Studio', 1120, 740)
-	mut view := webview.create(wv_cfg) or { panic(err) }
-	mut router := studio.router
-	webview.attach_view_bridge(mut view, mut router, studio.perms, studio_window, studio_origin) or {
-		panic(err)
+	mut view := webview.create(wv_cfg) or {
+		fail_exit(err)
+		return
 	}
-	view.set_menu(native_menu_items()) or { panic(err) }
+	webview.attach_view_bridge(mut view, mut studio.router, studio.perms, studio_window,
+		studio_origin) or {
+		webview.close_view(mut view) or {}
+		fail_exit(err)
+		return
+	}
+	view.set_menu(native_menu_items()) or {
+		webview.close_view(mut view) or {}
+		fail_exit(err)
+		return
+	}
 	if with_tray {
 		webview.run_with_tray(mut view, studio_tray_config()) or {
 			webview.close_view(mut view) or {}
-			panic(err)
+			fail_exit(err)
+			return
 		}
 		return
 	}
-	webview.run_view(view) or { panic(err) }
+	webview.run_view(view) or {
+		webview.close_view(mut view) or {}
+		fail_exit(err)
+		return
+	}
 	webview.close_view(mut view) or {}
 }
 
@@ -52,7 +73,10 @@ fn main() {
 	use_native_menu := '--native-menu' in os.args || use_tray
 
 	if '--pick-folder' in os.args {
-		picked := webview.pick_path(open_workspace_dialog_options()) or { panic(err) }
+		picked := webview.pick_path(open_workspace_dialog_options()) or {
+			fail_exit(err)
+			return
+		}
 		println('picked cancelled=${picked.cancelled} path="${picked.path}"')
 		return
 	}
@@ -74,35 +98,58 @@ fn main() {
 			'styles.css': styles_file.to_bytes()
 			'app.js':     app_js_file.to_bytes()
 		}
-	}) or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
 
 	mut studio := build_app(wb, StudioConfig{
 		workspace_dir: notes_dir
 		storage_dir:   storage_dir
 		manifest_json: manifest_file.to_string()
-	}) or { panic(err) }
-
-	if use_native_menu {
-		run_native_tray_or_menu_host(studio, wb, use_tray)
+	}) or {
+		fail_exit(err)
 		return
 	}
 
-	studio.app.run() or { panic(err) }
+	if use_native_menu {
+		run_native_tray_or_menu_host(mut studio, wb, use_tray)
+		return
+	}
+
+	studio.app.run() or {
+		fail_exit(err)
+		return
+	}
 	if is_smoke {
 		defer { os.rmdir_all(os.dir(notes_dir)) or {} }
 		_ := studio.app.dispatch_command(command_studio_save_note, '{"name":"smoke.md","content":"# Smoke\\nVerified"}') or {
-			panic(err)
+			fail_exit(err)
+			return
 		}
-		notes_json := studio.app.dispatch_command(command_studio_list_notes, '') or { panic(err) }
+		notes_json := studio.app.dispatch_command(command_studio_list_notes, '') or {
+			fail_exit(err)
+			return
+		}
 		export_json := studio.app.dispatch_command(command_studio_stream_export, '{"channel_id":"smoke-stream"}') or {
-			panic(err)
+			fail_exit(err)
+			return
 		}
-		sys_json := studio.app.dispatch_command(command_studio_system_info, '') or { panic(err) }
+		sys_json := studio.app.dispatch_command(command_studio_system_info, '') or {
+			fail_exit(err)
+			return
+		}
 		ts_bindings := ipc.generate_typescript_bindings(studio.router.specs())
-		studio.app.emit('studio:ready', '{"ok":true}') or { panic(err) }
-		studio.app.shutdown() or { panic(err) }
+		studio.app.emit('studio:ready', '{"ok":true}') or {
+			fail_exit(err)
+			return
+		}
+		studio.app.shutdown() or {
+			fail_exit(err)
+			return
+		}
 		println('desktop-notes-studio: smoke ok notes=${notes_json} export=${export_json} sys_len=${sys_json.len} ts_len=${ts_bindings.len}')
 		return
 	}
-	wb.run() or { panic(err) }
+	wb.run() or { fail_exit(err) }
 }

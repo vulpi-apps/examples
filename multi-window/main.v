@@ -91,6 +91,13 @@ pub fn build_app(backend runtime.Backend) !runtime.App {
 	return app
 }
 
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
 fn main() {
 	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
 	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
@@ -101,22 +108,55 @@ fn main() {
 		assets:                     {
 			'index.html': multi_window_html.bytes()
 		}
-	}) or { panic(err) }
-	_ := build_app(wb) or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
+	_ := build_app(wb) or {
+		fail_exit(err)
+		return
+	}
 	mut b := runtime.Backend(wb)
 	if is_smoke {
-		ids := create_window_pair(mut b, false) or { panic(err) }
+		ids := create_window_pair(mut b, false) or {
+			fail_exit(err)
+			return
+		}
 		open_before := wb.open_count()
-		wb.set_title(ids[1], 'Inspector (Smoke)') or { panic(err) }
-		state := wb.window_state(ids[1]) or { panic(err) }
-		wb.emit_all('windows:ready', '{"count":${open_before}}') or { panic(err) }
-		wb.destroy_window(ids[1]) or { panic(err) }
-		wb.destroy_window(ids[0]) or { panic(err) }
+		wb.set_title(ids[1], 'Inspector (Smoke)') or {
+			fail_exit(err)
+			return
+		}
+		state := wb.window_state(ids[1]) or {
+			fail_exit(err)
+			return
+		}
+		wb.emit_all('windows:ready', '{"count":${open_before}}') or {
+			fail_exit(err)
+			return
+		}
+		wb.destroy_window(ids[1]) or {
+			fail_exit(err)
+			return
+		}
+		wb.destroy_window(ids[0]) or {
+			fail_exit(err)
+			return
+		}
 		println('multi-window: smoke ok ids=${ids} title="${state.config.title}" open_before=${open_before} open_after=${wb.open_count()}')
 		return
 	}
-	ids := create_window_pair(mut b, false) or { panic(err) }
-	wb.set_title(ids[1], 'Inspector (Live)') or { panic(err) }
-	wb.emit_all('windows:ready', '{"count":${wb.open_count()}}') or { panic(err) }
-	wb.run() or { panic(err) }
+	ids := create_window_pair(mut b, false) or {
+		fail_exit(err)
+		return
+	}
+	wb.set_title(ids[1], 'Inspector (Live)') or {
+		fail_exit(err)
+		return
+	}
+	wb.emit_all('windows:ready', '{"count":${wb.open_count()}}') or {
+		fail_exit(err)
+		return
+	}
+	wb.run() or { fail_exit(err) }
 }
