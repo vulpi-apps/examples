@@ -19,7 +19,7 @@ checkout root into `~/.vmodules` once (idempotent, reversible with
 ./setup.sh            # or: ./setup.sh /path/to/vulpi-apps/vulpi
 ```
 
-CI does the same thing against the pinned `v0.5.0` tag of
+CI does the same thing against the pinned `v0.13.0` tag of
 [vulpi-apps/vulpi](https://github.com/vulpi-apps/vulpi).
 
 ## Run and test
