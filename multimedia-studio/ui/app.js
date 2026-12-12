@@ -59,9 +59,9 @@ function renderSelected() {
 async function refreshLibrary() {
 	if (!hasBridge()) {
 		mediaItems = [
-			{ name: "sine_440hz.wav", mime_type: "audio/wav", size: 4454, asset_url: "asset://localhost/fixtures/sine_440hz.wav" },
-			{ name: "spectrum.svg", mime_type: "image/svg+xml", size: 412, asset_url: "asset://localhost/fixtures/spectrum.svg" },
-			{ name: "checker.png", mime_type: "image/png", size: 120, asset_url: "asset://localhost/fixtures/checker.png" }
+			{ name: "sine_440hz.wav", mime_type: "audio/wav", size: 4454, asset_url: "asset://localhost/fixtures/sine_440hz.wav" }, // DevSkim: ignore DS162092 (asset://localhost custom scheme URI preview stub)
+			{ name: "spectrum.svg", mime_type: "image/svg+xml", size: 412, asset_url: "asset://localhost/fixtures/spectrum.svg" }, // DevSkim: ignore DS162092 (asset://localhost custom scheme URI preview stub)
+			{ name: "checker.png", mime_type: "image/png", size: 120, asset_url: "asset://localhost/fixtures/checker.png" } // DevSkim: ignore DS162092 (asset://localhost custom scheme URI preview stub)
 		];
 	} else {
 		const raw = await invoke("studio.list_media", "");

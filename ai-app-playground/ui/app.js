@@ -33,7 +33,7 @@ function loadSandboxPreview(uri, html) {
 async function refreshApps() {
 	let apps = [];
 	if (!hasBridge()) {
-		apps = [{ app_id: "pomodoro-card", uri: "sandboxapp://localhost/pomodoro-card/index.html" }];
+		apps = [{ app_id: "pomodoro-card", uri: "sandboxapp://localhost/pomodoro-card/index.html" }]; // DevSkim: ignore DS162092 (sandboxapp://localhost custom scheme URI preview stub)
 	} else {
 		apps = JSON.parse((await invoke("playground.list_apps", "")) || "[]");
 	}
