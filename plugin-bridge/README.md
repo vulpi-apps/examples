@@ -10,8 +10,10 @@ real app the native bridge performs this dispatch for page calls.
 
 ## Setup
 
-The `vulpi.*` modules must resolve. Link the framework checkout into
-`~/.vmodules` once (idempotent, reversible with `rm ~/.vmodules/vulpi`):
+The `vulpi.*` modules must resolve. With the root-module layout you can
+`v install --git https://github.com/vulpi-apps/vulpi`, or link the framework
+checkout root into `~/.vmodules` once (idempotent, reversible with
+`rm ~/.vmodules/vulpi`):
 
 ```bash
 ./setup.sh            # or: ./setup.sh /path/to/vulpi-apps/vulpi

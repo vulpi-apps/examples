@@ -10,11 +10,14 @@ All examples: **Implemented and unit tested (headless only), not released.**
 Most mirror the public contracts of vulpi v0.1.0 (`vulpi.runtime`
 MockBackend, `vulpi.ipc` Router, `vulpi.capabilities` deny-by-default)
 with local code. The exception is `plugin-bridge`, which imports the
-real `vulpi.*` modules through a `~/.vmodules/vulpi` link (see its
-README and `setup.sh`) and is integration tested against the actual
-plugin adapters, pinned to the vulpi v0.5.0 tag in CI. No example opens
-a native window or webview. When Vulpi ships an installable root module
-layout, the remaining mocks should be replaced by the real modules.
+real `vulpi.*` modules through a `~/.vmodules/vulpi` link to the vulpi
+repo root (see its README and `setup.sh`) and is integration tested
+against the actual plugin adapters, pinned to the vulpi v0.5.0 tag in CI.
+No example opens a native window or webview. Vulpi now ships an
+installable root module layout (`v install --git
+https://github.com/vulpi-apps/vulpi`); replacing the remaining mocks
+with the real modules is a follow-up, as is bumping the plugin-bridge
+CI pin to the new tag.
 
 | Example | What it shows | Tests |
 |---|---|---|
