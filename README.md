@@ -1,7 +1,7 @@
-# Vulpi Examples (`v0.14.0`)
+# Vulpi Examples (`v0.15.0`)
 
 Reference desktop applications for [Vulpi](https://github.com/vulpi-apps/vulpi),
-built against the real `vulpi.*` (`v0.14.0`) modules using the canonical
+built against the real `vulpi.*` modules using the canonical
 `build_app(backend runtime.Backend)` seam:
 
 - Every `main.v` runs a real `runtime.WebviewBackend` (`WebKitGTK 4.1` on
@@ -21,19 +21,22 @@ built against the real `vulpi.*` (`v0.14.0`) modules using the canonical
 | [ipc-echo](ipc-echo/) | Real `vulpi.ipc.Router`, `ipc.CommandSpec` TS bindings, and deny-by-default `capabilities.PermissionSet` | `ipc-echo/main_test.v` |
 | [plugin-bridge](plugin-bridge/) | Real `vulpi.plugins.adapters` (`fs`, `storage`, `osinfo`, `i18n`, `http`, `log`, `process_info`) | `plugin-bridge/main_test.v` |
 | [notes](notes/) | Persistent notes app backed by `vulpi.plugins.storage` + embedded `index.html` + restart tests | `notes/main_test.v` |
-| [desktop-notes-studio](desktop-notes-studio/) | Flagship workspace: `vulpi.config.json`, `ipc.Channel` streaming, `vulpi://ipc-bin/`, plugins, menus, tray & folder dialog | `desktop-notes-studio/main_test.v` |
+| [desktop-notes-studio](desktop-notes-studio/) | Workspace notes: `vulpi.config.json`, `ipc.Channel` streaming, `vulpi://ipc-bin/`, plugins, menus, tray & folder dialog | `desktop-notes-studio/main_test.v` |
+| [multimedia-studio](multimedia-studio/) | Reference App A: `asset://` HTTP `206 Range` media streaming, `GrantRegistry`, `fs.export_file`, window/monitors | `multimedia-studio/main_test.v` |
+| [ai-app-playground](ai-app-playground/) | Reference App B: `sandboxapp://` custom scheme + `503 -> 200` `SchemeGate`, isolated roots, `ContentRuleList`, confinement | `ai-app-playground/main_test.v` |
+| [streaming-workbench](streaming-workbench/) | Reference App C: `http.stream` SSE over `ipc.Channel`, `http.cancel`, atomic `0600` `http.download`, `vulpi://ipc-bin/`, `opener`/`idle` | `streaming-workbench/main_test.v` |
 
 ## Setup
 
-Install Vulpi or link a local `vulpi` (`v0.14.0`) checkout into `~/.vmodules`:
+Install Vulpi or link a local `vulpi` checkout into `~/.vmodules`:
 
 ```bash
 ./plugin-bridge/setup.sh
 ```
 
-CI checks out `vulpi-apps/vulpi` at `ref: v0.14.0` and verifies formatting,
-headless tests, native compilation (Linux, macOS, Windows), and Xvfb
-`--smoke` runs across all seven examples.
+CI checks out `vulpi-apps/vulpi` and verifies formatting, headless tests,
+native compilation (Linux, macOS, Windows), `v run` no-display exit, and
+Xvfb `--smoke` runs across all ten examples.
 
 ## Run and test locally
 
@@ -45,7 +48,7 @@ pgrep -a -x v && exit 1
 cd ~/.vmodules && \
   flock /tmp/vlang_science_v.lock \
   systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=0 -p CPUQuota=150% \
-  /usr/bin/env VJOBS=1 v -no-parallel -cc gcc test /path/to/examples/desktop-notes-studio/
+  /usr/bin/env VJOBS=1 v -no-parallel -cc gcc test /path/to/examples/multimedia-studio/
 ```
 
 ## License

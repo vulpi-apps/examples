@@ -1,0 +1,40 @@
+{
+  "id": "dev.vulpi.multimedia_studio",
+  "name": "Vulpi Multimedia Studio",
+  "version": "0.15.0",
+  "entry": "main.v",
+  "windows": [
+    {
+      "id": "main",
+      "title": "Vulpi Multimedia Studio",
+      "width": 1160,
+      "height": 760,
+      "url": "vulpi://app/index.html",
+      "origins": ["vulpi://app"]
+    }
+  ],
+  "allow": [
+    { "window": "main", "command": "studio.list_media", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.seek_range", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.export_media", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.revoke_media", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.grant_media", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.window_telemetry", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "asset.register", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "asset.revoke", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "grant.check", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "grant.list", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "grant.revoke", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "fs.export_file", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "window.maximize", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "window.unmaximize", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "window.set_fullscreen", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "window.available_monitors", "origins": ["vulpi://app"] }
+  ],
+  "remote": {
+    "allow_remote": false,
+    "allow_insecure_http": false,
+    "navigation_allowlist": [],
+    "csp": "default-src 'self' vulpi: asset:; media-src 'self' asset: vulpi:; img-src 'self' asset: vulpi: data:; style-src 'self' 'unsafe-inline' vulpi:; script-src 'self' vulpi:"
+  }
+}

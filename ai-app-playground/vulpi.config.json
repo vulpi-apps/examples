@@ -1,0 +1,30 @@
+{
+  "id": "dev.vulpi.ai_app_playground",
+  "name": "Vulpi AI App Playground",
+  "version": "0.15.0",
+  "entry": "main.v",
+  "windows": [
+    {
+      "id": "main",
+      "title": "Vulpi AI App Playground",
+      "width": 1180,
+      "height": 780,
+      "url": "vulpi://app/index.html",
+      "origins": ["vulpi://app"]
+    }
+  ],
+  "allow": [
+    { "window": "main", "command": "playground.deploy_app", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "playground.list_apps", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "playground.probe_scheme", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "playground.audit_isolation", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "playground.confinement_report", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "confinement.capabilities", "origins": ["vulpi://app"] }
+  ],
+  "remote": {
+    "allow_remote": false,
+    "allow_insecure_http": false,
+    "navigation_allowlist": [],
+    "csp": "default-src 'self' vulpi: sandboxapp:; frame-src sandboxapp:; style-src 'self' 'unsafe-inline' vulpi:; script-src 'self' vulpi:"
+  }
+}

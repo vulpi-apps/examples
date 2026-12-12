@@ -67,7 +67,10 @@ jobs:
             examples/ipc-echo \
             examples/plugin-bridge \
             examples/notes \
-            examples/desktop-notes-studio
+            examples/desktop-notes-studio \
+            examples/multimedia-studio \
+            examples/ai-app-playground \
+            examples/streaming-workbench
 
       - name: Check Markdown code blocks
         run: |
@@ -82,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc gcc test "$GITHUB_WORKSPACE/examples/$ex/"
           done
@@ -91,7 +94,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
             echo "=== Building $ex ==="
             bin="$RUNNER_TEMP/vulpi-example-$ex"
             v -no-parallel -cc gcc -o "$bin" "$GITHUB_WORKSPACE/examples/$ex/"
@@ -142,7 +145,7 @@ jobs:
             fi
           done
 
-          for ex in markdown-editor desktop-notes-studio; do
+          for ex in markdown-editor desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
             echo "=== v run . ($ex --smoke) ==="
             vrun_smoke="$(cd "$GITHUB_WORKSPACE/examples/$ex" && xvfb-run -a v -no-parallel run . -- --smoke 2>&1)"
             echo "$vrun_smoke"
@@ -214,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc clang test "$GITHUB_WORKSPACE/examples/$ex/"
             echo "=== Compiling $ex ==="
@@ -322,7 +325,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio')
+          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio', 'multimedia-studio', 'ai-app-playground', 'streaming-workbench')
           foreach ($ex in $examples) {
             Write-Host "=== Testing $ex ==="
             & v -no-parallel -cc gcc test "examples/$ex/"
