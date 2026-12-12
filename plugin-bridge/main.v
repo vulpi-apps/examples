@@ -179,11 +179,24 @@ fn run_demo_steps(router ipc.Router) {
 	println('ERROR: fs.list should have been denied')
 }
 
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
 fn main() {
 	root := os.join_path(os.temp_dir(), 'vulpi-plugin-bridge-example')
-	os.mkdir_all(root) or { panic(err) }
+	os.mkdir_all(root) or {
+		fail_exit(err)
+		return
+	}
 	if '--headless' in os.args {
-		router, _ := build_router(root) or { panic(err) }
+		router, _ := build_router(root) or {
+			fail_exit(err)
+			return
+		}
 		run_demo_steps(router)
 		return
 	}
@@ -196,14 +209,26 @@ fn main() {
 		assets:                     {
 			'index.html': bridge_html.bytes()
 		}
-	}) or { panic(err) }
-	mut app, router, _ := build_app(wb, root) or { panic(err) }
-	app.run() or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
+	mut app, router, _ := build_app(wb, root) or {
+		fail_exit(err)
+		return
+	}
+	app.run() or {
+		fail_exit(err)
+		return
+	}
 	if is_smoke {
 		run_demo_steps(router)
-		app.shutdown() or { panic(err) }
+		app.shutdown() or {
+			fail_exit(err)
+			return
+		}
 		println('plugin-bridge: smoke ok state=${app.state}')
 		return
 	}
-	wb.run() or { panic(err) }
+	wb.run() or { fail_exit(err) }
 }

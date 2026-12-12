@@ -31,11 +31,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi v0.14.0
+      - name: Checkout Vulpi (main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.14.0
+          ref: main
           persist-credentials: false
           path: vulpi
 
@@ -87,7 +87,7 @@ jobs:
             v -no-parallel -cc gcc test "$GITHUB_WORKSPACE/examples/$ex/"
           done
 
-      - name: Build and run Xvfb WebviewBackend smoke checks
+      - name: Build and run Xvfb WebviewBackend & v run checks
         run: |
           set -euo pipefail
           cd ~/.vmodules
@@ -95,9 +95,88 @@ jobs:
             echo "=== Building $ex ==="
             bin="$RUNNER_TEMP/vulpi-example-$ex"
             v -no-parallel -cc gcc -o "$bin" "$GITHUB_WORKSPACE/examples/$ex/"
-            echo "=== Running $ex (--smoke under Xvfb) ==="
-            xvfb-run -a "$bin" --smoke
+
+            echo "=== Running compiled $ex (--smoke under Xvfb) ==="
+            smoke_out="$(xvfb-run -a "$bin" --smoke 2>&1)"
+            echo "$smoke_out"
+            if grep -qiE "invalid memory access|segmentation fault|Gtk-CRITICAL" <<< "$smoke_out"; then
+              echo "Unexpected crash/Gtk-CRITICAL in compiled --smoke for $ex" >&2
+              exit 1
+            fi
+
+            echo "=== Running compiled $ex (no display, no --smoke) ==="
+            set +e
+            nd_out="$(env -u DISPLAY -u WAYLAND_DISPLAY "$bin" 2>&1)"
+            nd_rc=$?
+            set -e
+            echo "$nd_out"
+            test "$nd_rc" -ne 0
+            grep -q "no display available" <<< "$nd_out"
+            if grep -qiE "invalid memory access|segmentation fault|V panic" <<< "$nd_out"; then
+              echo "Unexpected crash/panic in no-display run for $ex" >&2
+              exit 1
+            fi
           done
+
+          echo "=== Verifying v run (TCC) --smoke under Xvfb and headless no-display ==="
+          for ex in minimal multi-window ipc-echo plugin-bridge notes; do
+            echo "=== v run main.v ($ex --smoke) ==="
+            vrun_smoke="$(cd "$GITHUB_WORKSPACE/examples/$ex" && xvfb-run -a v -no-parallel run main.v -- --smoke 2>&1)"
+            echo "$vrun_smoke"
+            if grep -qiE "invalid memory access|segmentation fault|Gtk-CRITICAL" <<< "$vrun_smoke"; then
+              echo "Unexpected crash/Gtk-CRITICAL in v run main.v --smoke for $ex" >&2
+              exit 1
+            fi
+
+            echo "=== v run main.v ($ex no display) ==="
+            set +e
+            vrun_nd="$(cd "$GITHUB_WORKSPACE/examples/$ex" && env -u DISPLAY -u WAYLAND_DISPLAY v -no-parallel run main.v 2>&1)"
+            vrun_rc=$?
+            set -e
+            echo "$vrun_nd"
+            test "$vrun_rc" -ne 0
+            grep -q "no display available" <<< "$vrun_nd"
+            if grep -qiE "invalid memory access|segmentation fault|V panic" <<< "$vrun_nd"; then
+              echo "Unexpected crash/panic in v run main.v no-display for $ex" >&2
+              exit 1
+            fi
+          done
+
+          for ex in markdown-editor desktop-notes-studio; do
+            echo "=== v run . ($ex --smoke) ==="
+            vrun_smoke="$(cd "$GITHUB_WORKSPACE/examples/$ex" && xvfb-run -a v -no-parallel run . -- --smoke 2>&1)"
+            echo "$vrun_smoke"
+            if grep -qiE "invalid memory access|segmentation fault|Gtk-CRITICAL" <<< "$vrun_smoke"; then
+              echo "Unexpected crash/Gtk-CRITICAL in v run . --smoke for $ex" >&2
+              exit 1
+            fi
+
+            echo "=== v run . ($ex no display) ==="
+            set +e
+            vrun_nd="$(cd "$GITHUB_WORKSPACE/examples/$ex" && env -u DISPLAY -u WAYLAND_DISPLAY v -no-parallel run . 2>&1)"
+            vrun_rc=$?
+            set -e
+            echo "$vrun_nd"
+            test "$vrun_rc" -ne 0
+            grep -q "no display available" <<< "$vrun_nd"
+            if grep -qiE "invalid memory access|segmentation fault|V panic" <<< "$vrun_nd"; then
+              echo "Unexpected crash/panic in v run . no-display for $ex" >&2
+              exit 1
+            fi
+          done
+
+          echo "=== Timed live GUI launch check: v run main.v on examples/notes (no --smoke) ==="
+          set +e
+          notes_gui_out="$(cd "$GITHUB_WORKSPACE/examples/notes" && xvfb-run -a timeout 15s v -no-parallel run main.v 2>&1)"
+          notes_gui_rc=$?
+          set -e
+          echo "$notes_gui_out"
+          test "$notes_gui_rc" -eq 124
+          if grep -qiE "invalid memory access|segmentation fault|V panic" <<< "$notes_gui_out"; then
+            echo "Unexpected crash in live GUI v run main.v for notes" >&2
+            exit 1
+          fi
+
           echo "=== Running plugin-bridge (--headless) ==="
           "$RUNNER_TEMP/vulpi-example-plugin-bridge" --headless
 
@@ -112,11 +191,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi v0.14.0
+      - name: Checkout Vulpi (main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.14.0
+          ref: main
           persist-credentials: false
           path: vulpi
 
@@ -158,11 +237,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi v0.14.0
+      - name: Checkout Vulpi (main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.14.0
+          ref: main
           persist-credentials: false
           path: vulpi
 

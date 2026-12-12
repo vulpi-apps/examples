@@ -155,6 +155,13 @@ fn resolve_data_dir(is_smoke bool) string {
 	return default_data_dir()
 }
 
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
 fn main() {
 	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
 	data_dir := resolve_data_dir(is_smoke)
@@ -167,18 +174,42 @@ fn main() {
 		assets:                     {
 			'index.html': html_file.to_bytes()
 		}
-	}) or { panic(err) }
-	mut app := build_app(wb, data_dir) or { panic(err) }
-	app.run() or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
+	mut app := build_app(wb, data_dir) or {
+		fail_exit(err)
+		return
+	}
+	app.run() or {
+		fail_exit(err)
+		return
+	}
 	if is_smoke {
 		defer { os.rmdir_all(data_dir) or {} }
-		app.dispatch_command(command_notes_save, 'First note') or { panic(err) }
-		app.dispatch_command(command_notes_save, 'Second note') or { panic(err) }
-		listed := app.dispatch_command(command_notes_list, '') or { panic(err) }
-		app.shutdown() or { panic(err) }
-		restarted := new_notes_store(data_dir) or { panic(err) }
+		app.dispatch_command(command_notes_save, 'First note') or {
+			fail_exit(err)
+			return
+		}
+		app.dispatch_command(command_notes_save, 'Second note') or {
+			fail_exit(err)
+			return
+		}
+		listed := app.dispatch_command(command_notes_list, '') or {
+			fail_exit(err)
+			return
+		}
+		app.shutdown() or {
+			fail_exit(err)
+			return
+		}
+		restarted := new_notes_store(data_dir) or {
+			fail_exit(err)
+			return
+		}
 		println('notes: smoke ok count=${restarted.count()} notes="${listed.replace('\n', '|')}" state=${app.state}')
 		return
 	}
-	wb.run() or { panic(err) }
+	wb.run() or { fail_exit(err) }
 }

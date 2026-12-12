@@ -95,6 +95,13 @@ pub fn build_app(backend runtime.Backend) !runtime.App {
 	return app
 }
 
+// fail_exit prints a structured error message and exits with a non-zero status.
+fn fail_exit(err IError) {
+	eprintln(err.msg())
+	code := err.code()
+	exit(if code > 0 { code } else { 1 })
+}
+
 // main is the program entry point.
 fn main() {
 	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
@@ -106,15 +113,33 @@ fn main() {
 		assets:                     {
 			'index.html': minimal_html.bytes()
 		}
-	}) or { panic(err) }
-	mut app := build_app(wb) or { panic(err) }
-	app.run() or { panic(err) }
+	}) or {
+		fail_exit(err)
+		return
+	}
+	mut app := build_app(wb) or {
+		fail_exit(err)
+		return
+	}
+	app.run() or {
+		fail_exit(err)
+		return
+	}
 	if is_smoke {
-		reply := app.dispatch_command(command_app_ping, 'smoke') or { panic(err) }
-		app.emit('app:ready', '{"mode":"smoke"}') or { panic(err) }
-		app.shutdown() or { panic(err) }
+		reply := app.dispatch_command(command_app_ping, 'smoke') or {
+			fail_exit(err)
+			return
+		}
+		app.emit('app:ready', '{"mode":"smoke"}') or {
+			fail_exit(err)
+			return
+		}
+		app.shutdown() or {
+			fail_exit(err)
+			return
+		}
 		println('minimal: smoke ok reply=${reply} state=${app.state} open=${wb.open_count()}')
 		return
 	}
-	wb.run() or { panic(err) }
+	wb.run() or { fail_exit(err) }
 }
