@@ -7,13 +7,14 @@ or pure logic, so it works with no display.
 ## Maturity — honest status
 
 All examples: **Implemented and unit tested (headless only), not released.**
-They mirror the public contracts of vulpi v0.1.0 (`vulpi.runtime`
+Most mirror the public contracts of vulpi v0.1.0 (`vulpi.runtime`
 MockBackend, `vulpi.ipc` Router, `vulpi.capabilities` deny-by-default)
-with local code, because Vulpi has no root `v.mod` and importing it needs
-a `~/.vmodules/vulpi` setup. They do not import or link real Vulpi, a
-native window, or a webview, and they are not integration tested against
-a live Vulpi app. When Vulpi ships an installable module layout, the
-mocks should be replaced by the real modules.
+with local code. The exception is `plugin-bridge`, which imports the
+real `vulpi.*` modules through a `~/.vmodules/vulpi` link (see its
+README and `setup.sh`) and is integration tested against the actual
+plugin adapters, pinned to the vulpi v0.5.0 tag in CI. No example opens
+a native window or webview. When Vulpi ships an installable root module
+layout, the remaining mocks should be replaced by the real modules.
 
 | Example | What it shows | Tests |
 |---|---|---|
@@ -21,6 +22,7 @@ mocks should be replaced by the real modules.
 | [multi-window](multi-window/) | Runtime MockBackend creating and destroying 2 windows | `multi-window/main_test.v` |
 | [markdown-editor](markdown-editor/) | Pure markdown-to-HTML subset converter (no GUI editor) | `markdown-editor/markdown_test.v` |
 | [ipc-echo](ipc-echo/) | Router dispatch of `echo`, gated by deny-by-default capabilities | `ipc-echo/main_test.v` |
+| [plugin-bridge](plugin-bridge/) | Real `vulpi.plugins.adapters` commands on a real router, gated by capabilities (imports actual Vulpi modules, pinned to v0.5.0 in CI) | `plugin-bridge/main_test.v` |
 
 ## Run and test
 

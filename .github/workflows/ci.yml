@@ -13,3 +13,25 @@ jobs:
       - name: Tests
         run: |
           v test minimal/ multi-window/ markdown-editor/ ipc-echo/
+  plugin-bridge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # plugin-bridge imports the real vulpi.* modules, pinned to the
+      # v0.5.0 tag of vulpi-apps/vulpi until a root module layout ships.
+      - uses: actions/checkout@v4
+        with:
+          repository: vulpi-apps/vulpi
+          ref: v0.5.0
+          path: vulpi-framework
+      - uses: vlang/setup-v@v1.7
+      - name: Link vulpi modules
+        run: |
+          mkdir -p ~/.vmodules
+          ln -s "$GITHUB_WORKSPACE/vulpi-framework/vulpi" ~/.vmodules/vulpi
+      - name: Format check
+        run: v fmt -verify plugin-bridge
+      - name: Tests
+        run: v test plugin-bridge/
+      - name: Run example
+        run: v run plugin-bridge/
