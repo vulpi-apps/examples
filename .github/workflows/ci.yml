@@ -1,0 +1,15 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vlang/setup-v@v1.7
+      - name: Format check
+        run: v fmt -verify minimal multi-window markdown-editor ipc-echo
+      - name: Tests
+        run: |
+          v test minimal/ multi-window/ markdown-editor/ ipc-echo/
