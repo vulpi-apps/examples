@@ -1,19 +1,17 @@
 # Minimal example
 
-The smallest Vulpi application example, copied from the pattern in
-`vulpi/examples/minimal`. It runs the intended runtime lifecycle (init,
-window, webview, load, show, run, teardown) against a local `MockBackend`
-that prints each step, so it runs headless with no display or webview.
+The smallest Vulpi v0.14.0 desktop application using the canonical
+`build_app(backend runtime.Backend)` seam:
 
-Maturity: implemented and unit tested headless; not a real Vulpi app —
-it does not import `vulpi.runtime` and opens no window.
+- `main.v` creates a real `runtime.WebviewBackend` serving
+  `vulpi://app/index.html` and enters the native event loop (`wb.run()`).
+- `main_test.v` runs headlessly against `runtime.MockBackend` and also
+  verifies `vulpi://app/index.html` asset resolution and capability checks.
 
-## Run
+## Run and test
 
 ```bash
-v test examples/minimal/   # from this repo root: v test minimal/
-v run minimal/
+v test minimal/
+v run minimal/                # launches native webview window (requires display)
+xvfb-run -a v run minimal/ -- --smoke   # headless X11 smoke check
 ```
-
-Expected output starts with `[mock] runtime.init` and ends with
-`[mock] runtime.shutdown`, then a completion summary line.

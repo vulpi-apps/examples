@@ -1,17 +1,18 @@
 # Multi-window example
 
-Creates two windows (`Main`, `Inspector`) through a local `MockBackend`
-that mirrors `vulpi.runtime.MockBackend`: sequential window ids,
-title/size validation, fail-closed destroy of unknown ids. Windows are
-destroyed in reverse creation order. No native window is opened.
+Creates two native windows (`Main` 800x600 and `Inspector` 400x600)
+through the real `vulpi.runtime.Backend` interface:
 
-Maturity: implemented and unit tested headless (`main_test.v` via
-`v test multi-window/`); not integration tested with a real backend.
+- `main.v` uses `runtime.WebviewBackend` with refcounted multi-window
+  lifecycle (`exit_on_last_window_closed: true`), window title updates,
+  `window.Window` state inspection, and `emit_all` broadcasts.
+- `main_test.v` exercises `create_window_pair`, `build_app`, and
+  validation/failure paths headlessly against `runtime.MockBackend`.
 
-## Run
+## Run and test
 
 ```bash
-v run multi-window/
+v test multi-window/
+v run multi-window/                # opens Main and Inspector windows
+xvfb-run -a v run multi-window/ -- --smoke
 ```
-
-Expected: two `[mock] window.create` lines, two destroys, and a summary.

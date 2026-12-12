@@ -1,0 +1,36 @@
+{
+  "id": "dev.vulpi.notes_studio",
+  "name": "Vulpi Desktop Notes Studio",
+  "version": "0.14.0",
+  "entry": "main.v",
+  "windows": [
+    {
+      "id": "main",
+      "title": "Vulpi Desktop Notes Studio",
+      "width": 1120,
+      "height": 740,
+      "url": "vulpi://app/index.html",
+      "origins": ["vulpi://app"]
+    }
+  ],
+  "allow": [
+    { "window": "main", "command": "studio.list_notes", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.read_note", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.save_note", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.delete_note", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.stream_export", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.system_info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.pref_get", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.pref_set", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "studio.context_menu", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "os.info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "process.info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "log.write", "origins": ["vulpi://app"] }
+  ],
+  "remote": {
+    "allow_remote": false,
+    "allow_insecure_http": false,
+    "navigation_allowlist": [],
+    "csp": "default-src 'self' vulpi:; style-src 'self' 'unsafe-inline' vulpi:; script-src 'self' vulpi:"
+  }
+}

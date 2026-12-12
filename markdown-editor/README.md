@@ -1,22 +1,21 @@
-# Markdown editor example (converter only)
+# Markdown editor example
 
-A pure markdown-to-HTML converter for a small subset — this is the
-testable core a markdown editor would use. **There is no GUI editor.**
+Desktop Markdown editor and XSS-safe subset converter powered by
+`vulpi.runtime`, `vulpi.ipc`, and `vulpi.capabilities`:
 
-Supported: ATX headings `#`–`######`, paragraphs, `**bold**`, inline
-`` `code` ``, fenced code blocks, and `[text](url)` links. Not supported:
-lists, images, tables, emphasis with `_`/`*`, raw HTML passthrough.
+- `markdown.v` implements the pure XSS-safe converter (HTML-escaping all
+  raw input first and blocking `javascript:`, `data:`, and `vbscript:`
+  links).
+- `main.v` serves a split-pane live editor at `vulpi://app/index.html`
+  over `runtime.WebviewBackend`, dispatching `markdown.render` through
+  the native IPC bridge.
+- `markdown_test.v` and `main_test.v` verify both the converter and the
+  `runtime.MockBackend` + capability seam headlessly.
 
-Safety: all input is HTML-escaped before inline markup is generated, and
-`javascript:`, `data:`, and `vbscript:` links are rendered as plain text,
-so source markup cannot be injected into the output.
-
-Maturity: implemented and unit tested (`markdown_test.v`); the subset is
-deliberately small and is not a CommonMark implementation.
-
-## Run
+## Run and test
 
 ```bash
-v run markdown-editor/
 v test markdown-editor/
+v run markdown-editor/                # launches split-pane editor window
+xvfb-run -a v run markdown-editor/ -- --smoke
 ```

@@ -1,104 +1,160 @@
-// Example ipc-echo dispatches an "echo" command through a router gated by
-// a deny-by-default permission set. It mirrors vulpi.ipc.Router (unknown
-// commands fail closed) and vulpi.capabilities.PermissionSet (deny
-// overrides allow) with no webview or GUI.
+// Example ipc-echo demonstrates real `vulpi.ipc.Router`, `vulpi.ipc.CommandSpec`,
+// and deny-by-default `vulpi.capabilities.PermissionSet` over `vulpi.runtime`.
+//
+// `main.v` launches a `runtime.WebviewBackend` serving `vulpi://app/index.html`
+// so the web UI can invoke `echo` through `window.__vulpi__.invoke`, while
+// `main_test.v` exercises the router, permissions, and `runtime.MockBackend`.
 module main
 
-// Message is a single IPC request.
-pub struct Message {
-pub:
-	id      string
-	command string
-	payload string
+import os
+import vulpi.capabilities
+import vulpi.ipc
+import vulpi.runtime
+
+const echo_window = 'main'
+const echo_origin = 'vulpi://app'
+const command_echo = 'echo'
+
+const echo_html = '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vulpi IPC Echo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+  main { max-width: 36rem; padding: 1.5rem; border-radius: 12px; background: #1e293b; border: 1px solid #334155; }
+  form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  input { flex: 1; padding: 0.5rem; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+  button { padding: 0.5rem 1rem; border-radius: 8px; border: none; background: #f97316; color: #0f172a; font-weight: 600; cursor: pointer; }
+  pre { background: #0f172a; padding: 0.75rem; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vulpi IPC Echo</h1>
+  <form id="echo-form">
+    <input id="payload" type="text" value="hello from vulpi">
+    <button type="submit">Invoke echo</button>
+  </form>
+  <pre id="result">Waiting...</pre>
+</main>
+<script>
+const form = document.getElementById("echo-form");
+const input = document.getElementById("payload");
+const result = document.getElementById("result");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    result.textContent = await window.__vulpi__.invoke("echo", input.value);
+  } catch (err) {
+    result.textContent = "Error: " + err.message;
+  }
+});
+</script>
+</body>
+</html>'
+
+// echo_permissions grants only `echo` for `echo_window` and `echo_origin`.
+pub fn echo_permissions() capabilities.PermissionSet {
+	mut perms := capabilities.new_permission_set()
+	perms.grant(capabilities.Capability{
+		window:  echo_window
+		command: command_echo
+		scopes:  [echo_origin]
+	})
+	return perms
 }
 
-// Handler handles one IPC message.
-pub type Handler = fn (msg Message) !string
-
-// Router routes messages to handlers by command name.
-pub struct Router {
-mut:
-	handlers map[string]Handler
-}
-
-// new_router returns an empty Router.
-pub fn new_router() Router {
-	return Router{}
-}
-
-// register registers handler for command.
-pub fn (mut r Router) register(command string, handler Handler) {
-	r.handlers[command] = handler
-}
-
-// has_handler reports whether command is registered.
-pub fn (r Router) has_handler(command string) bool {
-	return command in r.handlers
-}
-
-// dispatch invokes the handler for msg.command, failing closed otherwise.
-pub fn (r Router) dispatch(msg Message) !string {
-	if msg.command == '' {
-		return error('ipc: empty command')
+// echo_command_spec returns the typed `ipc.CommandSpec` descriptor for `echo`.
+pub fn echo_command_spec() ipc.CommandSpec {
+	return ipc.CommandSpec{
+		command:         command_echo
+		description:     'Echoes a string payload back with an echo: prefix.'
+		capability:      command_echo
+		payload_format:  'text'
+		input_type_name: 'EchoInput'
+		input_fields:    [
+			ipc.FieldSpec{
+				name:        'payload'
+				kind:        .string_type
+				description: 'Text to echo back'
+			},
+		]
+		output_kind:     .string_type
 	}
-	handler := r.handlers[msg.command] or { return error('ipc: unknown command "${msg.command}"') }
-	return handler(msg)
 }
 
-// PermissionSet is deny-by-default: a command is allowed only when granted
-// and not revoked. It mirrors the vulpi.capabilities allow/deny rule for
-// the single-window, no-origin case used by this example.
-pub struct PermissionSet {
-pub mut:
-	allow []string
-	deny  []string
+// build_echo_router registers `echo` and its `CommandSpec` on a real
+// `ipc.Router`, gated by `perms` for `(window, origin)`.
+pub fn build_echo_router(perms capabilities.PermissionSet, window string, origin string) !ipc.Router {
+	mut router := ipc.new_router()
+	router.register_spec(echo_command_spec())!
+	router.register(command_echo, fn [perms, window, origin] (msg ipc.Message) !string {
+		if !perms.check(command_echo, window, origin) {
+			return error('capabilities: command "${command_echo}" denied')
+		}
+		return 'echo:${msg.payload}'
+	})
+	return router
 }
 
-// grant allows command.
-pub fn (mut s PermissionSet) grant(command string) {
-	s.allow << command
-}
-
-// revoke denies command, overriding any grant.
-pub fn (mut s PermissionSet) revoke(command string) {
-	s.deny << command
-}
-
-// check reports whether command is allowed.
-pub fn (s PermissionSet) check(command string) bool {
-	if command in s.deny {
-		return false
-	}
-	return command in s.allow
-}
-
-// dispatch_checked checks permission before routing msg.
-pub fn dispatch_checked(r Router, s PermissionSet, msg Message) !string {
-	if !s.check(msg.command) {
+// dispatch_checked checks `perms` before dispatching `msg` through `router`.
+pub fn dispatch_checked(router ipc.Router, perms capabilities.PermissionSet, window string, origin string, msg ipc.Message) !string {
+	if !perms.check(msg.command, window, origin) {
 		return error('capabilities: command "${msg.command}" denied')
 	}
-	return r.dispatch(msg)
+	return router.dispatch(msg)
 }
 
-fn echo_handler(msg Message) !string {
-	return 'echo:${msg.payload}'
-}
-
-// run_echo registers echo, grants it, and dispatches one message.
-pub fn run_echo(payload string) !string {
-	mut router := new_router()
-	router.register('echo', echo_handler)
-	mut perms := PermissionSet{}
-	perms.grant('echo')
-	return dispatch_checked(router, perms, Message{
-		id:      '1'
-		command: 'echo'
-		payload: payload
-	})
+// build_app constructs the IPC echo runtime application over `backend`.
+pub fn build_app(backend runtime.Backend) !runtime.App {
+	mut app := runtime.new_app(runtime.AppConfig{
+		name:   'Vulpi IPC Echo'
+		title:  'Vulpi IPC Echo'
+		width:  720
+		height: 480
+	}, backend)!
+	perms := echo_permissions()
+	router := build_echo_router(perms, echo_window, echo_origin)!
+	app.register_command_handler(command_echo, fn [router, perms] (arg string) !string {
+		return dispatch_checked(router, perms, echo_window, echo_origin, ipc.new_message('app',
+			command_echo, arg))
+	})!
+	mut b := backend
+	if mut b is runtime.WebviewBackend {
+		b.grant_capability(capabilities.Capability{
+			window:  echo_window
+			command: command_echo
+			scopes:  [echo_origin]
+		})
+		b.register_command(command_echo, fn [perms] (msg ipc.Message) !string {
+			if !perms.check(command_echo, echo_window, echo_origin) {
+				return error('capabilities: command "${command_echo}" denied')
+			}
+			return 'echo:${msg.payload}'
+		})
+	}
+	return app
 }
 
 fn main() {
-	result := run_echo('hello') or { panic(err.msg()) }
-	println(result)
-	println('ipc-echo: dispatched echo command (headless, no webview opened)')
+	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
+	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
+		window_name:                echo_window
+		url:                        '${echo_origin}/index.html'
+		visible:                    !is_smoke
+		exit_on_last_window_closed: true
+		assets:                     {
+			'index.html': echo_html.bytes()
+		}
+	}) or { panic(err) }
+	mut app := build_app(wb) or { panic(err) }
+	app.run() or { panic(err) }
+	if is_smoke {
+		res := app.dispatch_command(command_echo, 'hello') or { panic(err) }
+		app.shutdown() or { panic(err) }
+		println('ipc-echo: smoke ok result=${res} state=${app.state}')
+		return
+	}
+	wb.run() or { panic(err) }
 }

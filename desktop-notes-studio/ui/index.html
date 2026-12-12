@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulpi Desktop Notes Studio</title>
+<link rel="stylesheet" href="vulpi://app/styles.css">
+</head>
+<body data-theme="dark">
+<div class="studio-shell">
+	<header class="topbar">
+		<div class="brand">
+			<span class="badge">Vulpi v0.14.0</span>
+			<h1>Desktop Notes Studio</h1>
+		</div>
+		<div class="toolbar">
+			<button id="btn-new" type="button">New Note</button>
+			<button id="btn-save" type="button" class="primary">Save Note</button>
+			<button id="btn-export" type="button">Stream Export</button>
+			<button id="btn-theme" type="button">Toggle Theme</button>
+		</div>
+	</header>
+
+	<aside class="sidebar">
+		<div class="panel-header">
+			<h2>Workspace Notes</h2>
+			<span id="note-count" class="pill">0</span>
+		</div>
+		<ul id="note-list" class="note-list"></ul>
+
+		<div class="panel-header">
+			<h2>Host Telemetry</h2>
+		</div>
+		<pre id="telemetry" class="telemetry">Loading...</pre>
+	</aside>
+
+	<main class="workspace">
+		<div class="editor-bar">
+			<input id="note-name" type="text" placeholder="welcome.md" value="welcome.md">
+			<button id="btn-delete" type="button" class="danger">Delete</button>
+		</div>
+		<textarea id="note-body" spellcheck="false" placeholder="Write Markdown notes..."></textarea>
+		<section class="stream-panel">
+			<div class="panel-header">
+				<h2>IPC Channel Stream &amp; Events</h2>
+				<span id="stream-status" class="pill">Idle</span>
+			</div>
+			<pre id="stream-log" class="stream-log">Ready.</pre>
+		</section>
+	</main>
+</div>
+<script src="vulpi://app/app.js"></script>
+</body>
+</html>

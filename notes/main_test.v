@@ -2,33 +2,35 @@ module main
 
 import os
 import vulpi.capabilities
+import vulpi.runtime
+import vulpi.webview
 
-// make_test_data_dir returns a unique temporary data directory.
 fn make_test_data_dir(name string) string {
 	dir := os.join_path(os.temp_dir(), 'vulpi_notes_${name}_${os.getpid()}')
 	os.rmdir_all(dir) or {}
 	return dir
 }
 
-// test_notes_persist_across_fresh_store proves a fresh store over the
-// same directory sees notes saved by an earlier store, in order.
-fn test_notes_persist_across_fresh_store() {
-	data_dir := make_test_data_dir('persist')
+fn test_notes_persist_across_app_restart_with_mock_backend() {
+	data_dir := make_test_data_dir('restart')
 	defer { os.rmdir_all(data_dir) or {} }
-	mut store := new_notes_store(data_dir)!
-	assert store.count() == 0
-	assert store.list() == ''
-	assert store.save('First note')! == 'ok'
-	assert store.save('Second note')! == 'ok'
-	assert store.count() == 2
-	assert store.list() == 'First note\nSecond note'
-	reopened := new_notes_store(data_dir)!
-	assert reopened.count() == 2
-	assert reopened.list() == 'First note\nSecond note'
+	mut backend := &runtime.MockBackend{}
+	mut app := build_app(backend, data_dir)!
+	app.run()!
+	assert app.dispatch_command(command_notes_save, 'First note')! == 'ok'
+	assert app.dispatch_command(command_notes_save, 'Second note')! == 'ok'
+	assert app.dispatch_command(command_notes_list, '')! == 'First note\nSecond note'
+	app.shutdown()!
+	assert backend.created_count() == 1
+	assert backend.destroyed_count() == 1
+
+	mut restarted_backend := &runtime.MockBackend{}
+	mut restarted := build_app(restarted_backend, data_dir)!
+	restarted.run()!
+	assert restarted.dispatch_command(command_notes_list, '')! == 'First note\nSecond note'
+	restarted.shutdown()!
 }
 
-// test_notes_save_rejects_empty still rejects blank notes and does
-// not persist them.
 fn test_notes_save_rejects_empty() {
 	data_dir := make_test_data_dir('empty')
 	defer { os.rmdir_all(data_dir) or {} }
@@ -42,8 +44,6 @@ fn test_notes_save_rejects_empty() {
 	assert false, 'expected empty note to be denied'
 }
 
-// test_notes_capability_denied_without_grant keeps the capability
-// check deny-by-default for ungranted commands.
 fn test_notes_capability_denied_without_grant() {
 	perms := capabilities.new_permission_set()
 	require_capability(perms, command_notes_save) or {
@@ -55,4 +55,22 @@ fn test_notes_capability_denied_without_grant() {
 		assert false, 'expected notes.list to be denied without grant'
 	}
 	assert false, 'expected notes.save to be denied without grant'
+}
+
+fn test_notes_webview_backend_serves_embedded_html() {
+	data_dir := make_test_data_dir('wv')
+	defer { os.rmdir_all(data_dir) or {} }
+	html_file := $embed_file('index.html')
+	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
+		window_name: notes_window
+		url:         '${notes_origin}/index.html'
+		visible:     false
+		assets:      {
+			'index.html': html_file.to_bytes()
+		}
+	})!
+	_ := build_app(wb, data_dir)!
+	resp := webview.resolve_protocol_uri('vulpi://app/index.html')!
+	assert resp.status == 200
+	assert resp.body.bytestr().contains('Vulpi Notes')
 }

@@ -1,58 +1,122 @@
-// Example multi-window creates two windows through a mock runtime backend.
+// Example multi-window demonstrates multi-window creation, tracking,
+// and refcounted native teardown using `vulpi.runtime` and `vulpi.window`.
 //
-// It mirrors vulpi.runtime.MockBackend (created/destroyed window ids,
-// validation, fail-closed destroy) with no display or native window.
+// `main.v` opens two real native webview windows (`Main` and `Inspector`)
+// via `runtime.WebviewBackend`, while `main_test.v` exercises the same
+// `runtime.Backend` contract headlessly via `runtime.MockBackend`.
 module main
 
-// MockBackend is an in-memory backend mirroring vulpi.runtime.MockBackend.
-pub struct MockBackend {
-pub mut:
-	// created lists backend ids handed out by create_window, in order.
-	created []int
-	// destroyed lists backend ids passed to destroy_window, in order.
-	destroyed []int
-mut:
-	next_id int = 1
-}
+import os
+import vulpi.capabilities
+import vulpi.ipc
+import vulpi.runtime
 
-// create_window records and returns a new mock window id.
-pub fn (mut b MockBackend) create_window(title string, width int, height int) !int {
-	if title.len == 0 {
-		return error('multi-window: title must not be empty')
-	}
-	if width <= 0 || height <= 0 {
-		return error('multi-window: width and height must be positive')
-	}
-	id := b.next_id
-	b.next_id++
-	b.created << id
-	println('[mock] window.create id=${id} title="${title}" width=${width} height=${height}')
-	return id
-}
+const multi_window_name = 'main'
+const multi_window_origin = 'vulpi://app'
+const command_window_status = 'window.status'
 
-// destroy_window records a destroyed id, or fails for an unknown id.
-pub fn (mut b MockBackend) destroy_window(id int) ! {
-	if id !in b.created {
-		return error('multi-window: unknown window id ${id}')
-	}
-	if id in b.destroyed {
-		return error('multi-window: window id ${id} already destroyed')
-	}
-	b.destroyed << id
-	println('[mock] window.destroy id=${id}')
+const multi_window_html = '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vulpi Multi-Window</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+  section { max-width: 34rem; padding: 1.5rem; border-radius: 12px; background: #1e293b; border: 1px solid #334155; }
+  button { padding: 0.5rem 1rem; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
+  pre { background: #0f172a; padding: 0.75rem; border-radius: 8px; }
+</style>
+</head>
+<body>
+<section>
+  <h1>Vulpi Multi-Window</h1>
+  <p>Two native windows managed with refcounted event-loop teardown.</p>
+  <button id="status-btn" type="button">Query Status</button>
+  <pre id="status">Ready</pre>
+</section>
+<script>
+const statusEl = document.getElementById("status");
+document.getElementById("status-btn").addEventListener("click", async () => {
+  try {
+    statusEl.textContent = await window.__vulpi__.invoke("window.status", "");
+  } catch (err) {
+    statusEl.textContent = "Error: " + err.message;
+  }
+});
+if (window.__vulpi__ && typeof window.__vulpi__.listen === "function") {
+  window.__vulpi__.listen("windows:ready", (payload) => {
+    statusEl.textContent = "Event windows:ready -> " + JSON.stringify(payload);
+  });
 }
+</script>
+</body>
+</html>'
 
-// run_app creates two windows and destroys them in reverse order.
-pub fn run_app(mut backend MockBackend) ![]int {
+// create_window_pair creates the primary `Main` window and a secondary
+// `Inspector` window through `backend`. When `close_after` is true it
+// destroys them in reverse creation order (`Inspector`, then `Main`).
+pub fn create_window_pair(mut backend runtime.Backend, close_after bool) ![]int {
 	main_id := backend.create_window('Main', 800, 600)!
-	second_id := backend.create_window('Inspector', 400, 600)!
-	backend.destroy_window(second_id)!
-	backend.destroy_window(main_id)!
-	return backend.created.clone()
+	inspector_id := backend.create_window('Inspector', 400, 600)!
+	if close_after {
+		backend.destroy_window(inspector_id)!
+		backend.destroy_window(main_id)!
+	}
+	return [main_id, inspector_id]
+}
+
+// build_app constructs the primary runtime app and wires `window.status`.
+pub fn build_app(backend runtime.Backend) !runtime.App {
+	mut app := runtime.new_app(runtime.AppConfig{
+		name:   'Vulpi Multi-Window'
+		title:  'Main'
+		width:  800
+		height: 600
+	}, backend)!
+	app.register_command_handler(command_window_status, fn (_arg string) !string {
+		return '{"windows":2}'
+	})!
+	mut b := backend
+	if mut b is runtime.WebviewBackend {
+		mut wb_ref := b
+		wb_ref.grant_capability(capabilities.Capability{
+			window:  multi_window_name
+			command: command_window_status
+			scopes:  [multi_window_origin]
+		})
+		wb_ref.register_command(command_window_status, fn [mut wb_ref] (_msg ipc.Message) !string {
+			return '{"open_windows":${wb_ref.open_count()}}'
+		})
+	}
+	return app
 }
 
 fn main() {
-	mut backend := MockBackend{}
-	ids := run_app(mut backend) or { panic(err.msg()) }
-	println('multi-window: created ${ids.len} windows ${ids} destroyed=${backend.destroyed.len} (headless, no window opened)')
+	is_smoke := '--smoke' in os.args || os.getenv('VULPI_HEADLESS_SMOKE') == '1'
+	mut wb := runtime.new_webview_backend(runtime.WebviewBackendConfig{
+		window_name:                multi_window_name
+		url:                        '${multi_window_origin}/index.html'
+		visible:                    !is_smoke
+		exit_on_last_window_closed: true
+		assets:                     {
+			'index.html': multi_window_html.bytes()
+		}
+	}) or { panic(err) }
+	_ := build_app(wb) or { panic(err) }
+	mut b := runtime.Backend(wb)
+	if is_smoke {
+		ids := create_window_pair(mut b, false) or { panic(err) }
+		open_before := wb.open_count()
+		wb.set_title(ids[1], 'Inspector (Smoke)') or { panic(err) }
+		state := wb.window_state(ids[1]) or { panic(err) }
+		wb.emit_all('windows:ready', '{"count":${open_before}}') or { panic(err) }
+		wb.destroy_window(ids[1]) or { panic(err) }
+		wb.destroy_window(ids[0]) or { panic(err) }
+		println('multi-window: smoke ok ids=${ids} title="${state.config.title}" open_before=${open_before} open_after=${wb.open_count()}')
+		return
+	}
+	ids := create_window_pair(mut b, false) or { panic(err) }
+	wb.set_title(ids[1], 'Inspector (Live)') or { panic(err) }
+	wb.emit_all('windows:ready', '{"count":${wb.open_count()}}') or { panic(err) }
+	wb.run() or { panic(err) }
 }
