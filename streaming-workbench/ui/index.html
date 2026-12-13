@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulpi Streaming Workbench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vulpi://app/styles.css">
+</head>
+<body>
+<div class="shell">
+	<header class="topbar">
+		<div class="brand">
+			<span class="badge">Vulpi Reference App C</span>
+			<h1>Streaming Workbench</h1>
+		</div>
+		<div class="toolbar">
+			<button id="btn-sse" type="button" class="primary">Run SSE Channel Stream</button>
+			<button id="btn-download" type="button">Atomic 0600 Download</button>
+			<button id="btn-binary" type="button">Binary IPC (vulpi://ipc-bin/)</button>
+			<button id="btn-idle" type="button">Opener &amp; Idle</button>
+		</div>
+	</header>
+
+	<main class="grid">
+		<section class="card wide">
+			<div class="panel-head">
+				<h2>HTTP / SSE Streaming via <code>ipc.Channel</code></h2>
+				<span id="stream-badge" class="pill">Idle</span>
+			</div>
+			<pre id="stream-box" class="mono-box">Click "Run SSE Channel Stream" to stream chunks from the deterministic loopback fixture.</pre>
+		</section>
+
+		<section class="card">
+			<div class="panel-head">
+				<h2>Direct-to-Disk Atomic Download &amp; Binary IPC</h2>
+				<span id="dl-badge" class="pill">Ready</span>
+			</div>
+			<pre id="dl-box" class="mono-box">Ready.</pre>
+		</section>
+
+		<section class="card">
+			<div class="panel-head">
+				<h2>Opener Policy &amp; User Idle Telemetry</h2>
+				<span id="idle-badge" class="pill">Ready</span>
+			</div>
+			<pre id="idle-box" class="mono-box">Ready.</pre>
+		</section>
+	</main>
+</div>
+<script src="vulpi://app/app.js"></script>
+</body>
+</html>

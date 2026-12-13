@@ -1,0 +1,36 @@
+{
+  "id": "dev.vulpi.streaming_workbench",
+  "name": "Vulpi Streaming Workbench",
+  "version": "0.15.0",
+  "entry": "main.v",
+  "windows": [
+    {
+      "id": "main",
+      "title": "Vulpi Streaming Workbench",
+      "width": 1160,
+      "height": 760,
+      "url": "vulpi://app/index.html",
+      "origins": ["vulpi://app"]
+    }
+  ],
+  "allow": [
+    { "window": "main", "command": "bench.stream_sse", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "bench.cancel_stream", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "bench.download_atomic", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "bench.binary_ipc", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "bench.system_signals", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "http.stream", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "http.cancel", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "http.download", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "opener.open_url", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "opener.open_path", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "opener.reveal_in_dir", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "idle.user_idle_ms", "origins": ["vulpi://app"] }
+  ],
+  "remote": {
+    "allow_remote": false,
+    "allow_insecure_http": false,
+    "navigation_allowlist": [],
+    "csp": "default-src 'self' vulpi:; style-src 'self' 'unsafe-inline' vulpi:; script-src 'self' vulpi:"
+  }
+}

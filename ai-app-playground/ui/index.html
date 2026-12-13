@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulpi AI App Playground</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vulpi://app/styles.css">
+</head>
+<body>
+<div class="shell">
+	<header class="topbar">
+		<div class="brand">
+			<span class="badge">Vulpi Reference App B</span>
+			<h1>AI Application Playground</h1>
+		</div>
+		<div class="toolbar">
+			<button id="btn-deploy" type="button" class="primary">Deploy Isolated App</button>
+			<button id="btn-gate" type="button">Test 503 SchemeGate</button>
+			<button id="btn-audit" type="button">Run Isolation Audit</button>
+			<button id="btn-confine" type="button">Probe Confinement</button>
+		</div>
+	</header>
+
+	<aside class="sidebar">
+		<div class="panel-head">
+			<h2>AI App Presets</h2>
+		</div>
+		<label class="field">
+			<span>App ID (isolated root)</span>
+			<input id="app-id" type="text" value="pomodoro-card">
+		</label>
+		<label class="field">
+			<span>Generated HTML / JS Bundle</span>
+			<textarea id="app-html" rows="11" spellcheck="false">&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Sandboxed Widget&lt;/title&gt;
+&lt;style&gt;body{font-family:system-ui;background:#0f172a;color:#f8fafc;padding:1.25rem}&lt;/style&gt;
+&lt;h2&gt;AI Generated Widget&lt;/h2&gt;
+&lt;p&gt;Hosted at &lt;code&gt;sandboxapp://localhost/pomodoro-card/index.html&lt;/code&gt;.&lt;/p&gt;
+&lt;script src="https://tracker.example/beacon.js"&gt;&lt;/script&gt;</textarea>
+		</label>
+		<div class="panel-head">
+			<h2>Deployed Apps</h2>
+			<span id="app-count" class="pill">0</span>
+		</div>
+		<ul id="app-list" class="app-list"></ul>
+	</aside>
+
+	<main class="workspace">
+		<section class="card">
+			<div class="panel-head">
+				<h2>Sandboxed App Frame (<code>sandboxapp://</code>)</h2>
+				<span id="gate-badge" class="pill">Gate: Ready (200)</span>
+			</div>
+			<p id="sandbox-url" class="url-line">sandboxapp://localhost/pomodoro-card/index.html</p>
+			<iframe id="sandbox-frame" class="sandbox-frame" title="Sandboxed AI App Preview" sandbox="allow-scripts"></iframe>
+		</section>
+
+		<section class="audit-grid">
+			<div class="card">
+				<h2>Network, SchemeGate &amp; IPC Origin Audit</h2>
+				<pre id="audit-box" class="mono-box">Ready.</pre>
+			</div>
+			<div class="card">
+				<h2>OS Process Confinement &amp; Roots</h2>
+				<pre id="confine-box" class="mono-box">Ready.</pre>
+			</div>
+		</section>
+	</main>
+</div>
+<script src="vulpi://app/app.js"></script>
+</body>
+</html>

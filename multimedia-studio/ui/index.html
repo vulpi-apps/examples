@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulpi Multimedia Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vulpi://app/styles.css">
+</head>
+<body>
+<div class="app-shell">
+	<header class="topbar">
+		<div class="brand">
+			<span class="badge">Vulpi Reference App A</span>
+			<h1>Multimedia Studio</h1>
+		</div>
+		<div class="toolbar">
+			<button id="btn-refresh" type="button">Refresh Library</button>
+			<button id="btn-seek" type="button" class="primary">Probe 206 Range</button>
+			<button id="btn-export" type="button">Export Selected</button>
+			<button id="btn-monitors" type="button">Window &amp; Monitors</button>
+		</div>
+	</header>
+
+	<aside class="sidebar">
+		<div class="panel-head">
+			<h2>Scoped Media Fixtures</h2>
+			<span id="media-count" class="pill">0</span>
+		</div>
+		<ul id="media-list" class="media-list"></ul>
+
+		<div class="panel-head">
+			<h2>Active File Grants</h2>
+			<span id="grant-count" class="pill">0</span>
+		</div>
+		<div class="grant-actions">
+			<button id="btn-grant" type="button">Grant Selected</button>
+			<button id="btn-revoke" type="button" class="danger">Revoke Selected</button>
+		</div>
+		<pre id="grants-box" class="mono-box">No grants loaded.</pre>
+	</aside>
+
+	<main class="stage">
+		<section class="preview-card">
+			<div class="panel-head">
+				<h2 id="active-title">Select a media asset</h2>
+				<span id="active-mime" class="pill">none</span>
+			</div>
+			<p id="active-url" class="url-line">asset://localhost/...</p>
+			<div id="preview-mount" class="preview-mount">
+				<p class="hint">Deterministic WAV audio, SVG vector, and PNG fixtures load over <code>asset://</code>.</p>
+			</div>
+		</section>
+
+		<section class="telemetry-grid">
+			<div class="card">
+				<h2>HTTP 206 Range &amp; Export Output</h2>
+				<pre id="range-box" class="mono-box">Ready.</pre>
+			</div>
+			<div class="card">
+				<h2>Window, Monitor &amp; Drop Zone</h2>
+				<pre id="window-box" class="mono-box">Ready.</pre>
+			</div>
+		</section>
+	</main>
+</div>
+<script src="vulpi://app/app.js"></script>
+</body>
+</html>
