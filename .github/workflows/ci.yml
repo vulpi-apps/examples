@@ -31,18 +31,18 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.15.0)
+      - name: Checkout Vulpi (v0.16.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.15.0
+          ref: v0.16.0
           persist-credentials: false
           path: vulpi
 
       - name: Setup V
         uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
         with:
-          version: 60dc7622e6bc12996707172281b0e2dc8ee8445a
+          version: 4446856e74ef128041009d756a0edbf8967a7130
 
       - name: Link Vulpi into V modules
         run: |
@@ -194,18 +194,18 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.15.0)
+      - name: Checkout Vulpi (v0.16.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.15.0
+          ref: v0.16.0
           persist-credentials: false
           path: vulpi
 
       - name: Setup V
         uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
         with:
-          version: 60dc7622e6bc12996707172281b0e2dc8ee8445a
+          version: 4446856e74ef128041009d756a0edbf8967a7130
 
       - name: Link Vulpi into V modules
         run: |
@@ -240,11 +240,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.15.0)
+      - name: Checkout Vulpi (v0.16.0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.15.0
+          ref: v0.16.0
           persist-credentials: false
           path: vulpi
 
@@ -252,7 +252,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/v
-          ref: 60dc7622e6bc12996707172281b0e2dc8ee8445a
+          ref: 4446856e74ef128041009d756a0edbf8967a7130
           persist-credentials: false
           path: _v_bootstrap
 
@@ -260,7 +260,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang/vc
-          ref: caf995ea5694ba9f2a044972e3b74388576bde8c
+          ref: 57198790d98d7f5d5099a22d062945eb64a128d2
           persist-credentials: false
           path: _v_bootstrap/vc
 
