@@ -1,4 +1,4 @@
-// Example markdown-editor is a Vulpi v0.14.0 desktop markdown previewer.
+// Example markdown-editor is a Vulpi desktop markdown previewer.
 //
 // `markdown.v` provides the pure XSS-safe converter; `main.v` wires it
 // onto `runtime.WebviewBackend` with a split-pane editor UI served at

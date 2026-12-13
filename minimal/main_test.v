@@ -35,5 +35,5 @@ fn test_webview_backend_serves_minimal_protocol_asset() {
 	_ := build_app(wb)!
 	resp := webview.resolve_protocol_uri('vulpi://app/index.html')!
 	assert resp.status == 200
-	assert resp.body.bytestr().contains('Hello from Vulpi v0.14.0')
+	assert resp.body.bytestr().contains('Hello from Vulpi')
 }

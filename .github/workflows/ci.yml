@@ -20,8 +20,26 @@ on:
       - main
 
 jobs:
+  resolve-vulpi:
+    name: Resolve Latest Vulpi Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - name: Resolve latest vulpi-apps/vulpi release tag
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gh release view --repo vulpi-apps/vulpi --json tagName -q .tagName)"
+          echo "Resolved latest vulpi tag: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   linux:
     name: linux (ubuntu-24.04)
+    needs: resolve-vulpi
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -31,11 +49,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.16.0)
+      - name: Checkout Vulpi
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.16.0
+          ref: ${{ needs.resolve-vulpi.outputs.tag }}
           persist-credentials: false
           path: vulpi
 
@@ -185,6 +203,7 @@ jobs:
 
   darwin:
     name: darwin (macos-15)
+    needs: resolve-vulpi
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -194,11 +213,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.16.0)
+      - name: Checkout Vulpi
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.16.0
+          ref: ${{ needs.resolve-vulpi.outputs.tag }}
           persist-credentials: false
           path: vulpi
 
@@ -226,6 +245,7 @@ jobs:
 
   windows:
     name: windows (windows-2022)
+    needs: resolve-vulpi
     runs-on: windows-2022
     timeout-minutes: 45
     env:
@@ -240,11 +260,11 @@ jobs:
           persist-credentials: false
           path: examples
 
-      - name: Checkout Vulpi (v0.16.0)
+      - name: Checkout Vulpi
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vulpi-apps/vulpi
-          ref: v0.16.0
+          ref: ${{ needs.resolve-vulpi.outputs.tag }}
           persist-credentials: false
           path: vulpi
 

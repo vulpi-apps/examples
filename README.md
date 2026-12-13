@@ -1,4 +1,7 @@
-# Vulpi Examples (`v0.16.0`)
+# Vulpi Examples
+
+[![CI](https://github.com/vulpi-apps/examples/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vulpi-apps/examples/actions/workflows/ci.yml)
+[![Vulpi Release](https://img.shields.io/github/v/release/vulpi-apps/vulpi?include_prereleases&style=flat&color=EA580C&label=vulpi)](https://github.com/vulpi-apps/vulpi/releases/latest)
 
 Reference desktop applications for [Vulpi](https://github.com/vulpi-apps/vulpi),
 built against the real `vulpi.*` modules using the canonical

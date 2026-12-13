@@ -1,4 +1,4 @@
-// Example minimal is the smallest Vulpi v0.14.0 desktop application.
+// Example minimal is the smallest Vulpi desktop application.
 //
 // It uses the canonical `build_app(backend runtime.Backend)` seam:
 // `main` passes a real `runtime.WebviewBackend` serving `vulpi://app/index.html`,
@@ -29,7 +29,7 @@ const minimal_html = '<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Hello from Vulpi v0.14.0</h1>
+  <h1>Hello from Vulpi</h1>
   <p>Served via <code>vulpi://app/index.html</code> over <code>runtime.WebviewBackend</code>.</p>
   <button id="ping-btn" type="button">Ping Native V</button>
   <pre id="output">Ready</pre>

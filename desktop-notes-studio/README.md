@@ -1,6 +1,6 @@
-# Desktop Notes Studio (Flagship v0.14.0 Reference App)
+# Desktop Notes Studio (Flagship Reference App)
 
-A multi-capability desktop workspace demonstrating Vulpi `v0.14.0` end to end:
+A multi-capability desktop workspace demonstrating Vulpi end to end:
 
 - **Canonical runtime seam:** `build_app(backend runtime.Backend, cfg StudioConfig)`
   runs on `runtime.WebviewBackend` in `main.v` and `runtime.MockBackend` in `main_test.v`.

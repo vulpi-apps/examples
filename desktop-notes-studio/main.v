@@ -1,4 +1,4 @@
-// Desktop Notes Studio — Flagship Vulpi v0.14.0 reference application.
+// Desktop Notes Studio — Flagship Vulpi reference application.
 //
 // Exercises:
 // - `runtime.WebviewBackend` (`main.v`) vs `runtime.MockBackend` (`main_test.v`)

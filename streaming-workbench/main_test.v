@@ -51,7 +51,7 @@ fn test_workbench_atomic_download_guards_and_binary_ipc() {
 		'{"filename":"sub/artifact.bin","endpoint":"/artifact.bin"}')!)!
 	assert res.status_code == 200
 	assert res.size > 0
-	assert wb.scoped.read('sub/artifact.bin')! == 'vulpi-binary-artifact-v0.15.0'
+	assert wb.scoped.read('sub/artifact.bin')! == 'vulpi-binary-artifact'
 
 	// Byte limit exceeded fails closed without leaving partial output
 	mut failed_size := false

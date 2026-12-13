@@ -8,13 +8,13 @@ Demonstrates the real `vulpi.plugins.adapters` commands (`fs`, `storage`,
 
 ## Setup
 
-Link the `vulpi` v0.14.0 checkout root into `~/.vmodules` once:
+Link the `vulpi` checkout root into `~/.vmodules` once:
 
 ```bash
 ./setup.sh            # or: ./setup.sh /path/to/vulpi-apps/vulpi
 ```
 
-CI checks out `vulpi-apps/vulpi` at `ref: v0.14.0`.
+CI dynamically resolves and checks out the latest `vulpi-apps/vulpi` release tag.
 
 ## Run and test
 

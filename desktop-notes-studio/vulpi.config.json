@@ -2,7 +2,7 @@
   "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
   "id": "dev.vulpi.notes_studio",
   "name": "Vulpi Desktop Notes Studio",
-  "version": "0.14.0",
+  "version": "0.1.0",
   "entry": "main.v",
   "windows": [
     {
