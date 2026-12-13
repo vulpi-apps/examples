@@ -1,4 +1,4 @@
-# Vulpi Examples (`v0.15.0`)
+# Vulpi Examples (`v0.16.0`)
 
 Reference desktop applications for [Vulpi](https://github.com/vulpi-apps/vulpi),
 built against the real `vulpi.*` modules using the canonical
