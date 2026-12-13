@@ -1,4 +1,4 @@
-// plugin-bridge shows the real Vulpi v0.14.0 plugin adapters end to end
+// plugin-bridge shows the real Vulpi plugin adapters end to end
 // through the canonical `build_app(backend runtime.Backend, root string)`
 // seam:
 // - `main.v` opens a `runtime.WebviewBackend` serving `vulpi://app/index.html`
@@ -35,7 +35,7 @@ const bridge_html = '<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Vulpi Plugin Bridge (v0.14.0)</h1>
+  <h1>Vulpi Plugin Bridge</h1>
   <p>Dispatches real <code>vulpi.plugins.adapters</code> commands over <code>vulpi://app</code>.</p>
   <div class="actions">
     <button id="btn-os" type="button">os.info</button>

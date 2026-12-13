@@ -1,6 +1,6 @@
 # Minimal example
 
-The smallest Vulpi v0.14.0 desktop application using the canonical
+The smallest Vulpi desktop application using the canonical
 `build_app(backend runtime.Backend)` seam:
 
 - `main.v` creates a real `runtime.WebviewBackend` serving

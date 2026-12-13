@@ -28,14 +28,14 @@ fn test_studio_lifecycle_notes_crud_and_prefs() {
 	assert studio.app.is_running()
 	assert backend.created_count() == 1
 
-	assert studio.app.dispatch_command(command_studio_save_note, '{"name":"roadmap.md","content":"# Roadmap\\nShip v0.14.0"}')! == 'ok'
+	assert studio.app.dispatch_command(command_studio_save_note, '{"name":"roadmap.md","content":"# Roadmap\\nShip release"}')! == 'ok'
 	list_raw := studio.app.dispatch_command(command_studio_list_notes, '')!
 	names := json2.decode[[]string](list_raw)!
 	assert 'welcome.md' in names
 	assert 'roadmap.md' in names
 
 	read_back := studio.app.dispatch_command(command_studio_read_note, '{"name":"roadmap.md"}')!
-	assert read_back.contains('Ship v0.14.0')
+	assert read_back.contains('Ship release')
 
 	assert studio.app.dispatch_command(command_studio_pref_set, '{"key":"theme","value":"light"}')! == 'ok'
 	assert studio.app.dispatch_command(command_studio_pref_get, '{"key":"theme"}')! == 'light'

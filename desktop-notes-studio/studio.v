@@ -405,7 +405,7 @@ pub fn build_app(backend runtime.Backend, cfg StudioConfig) !&StudioApp {
 	}
 
 	if !studio.scoped.exists('welcome.md') {
-		studio.scoped.write('welcome.md', '# Welcome to Vulpi Desktop Notes Studio\n\n- Built with **Vulpi v0.14.0**\n- Served over `vulpi://app/`\n- Streaming export via `ipc.Channel`\n')!
+		studio.scoped.write('welcome.md', '# Welcome to Vulpi Desktop Notes Studio\n\n- Built with **Vulpi**\n- Served over `vulpi://app/`\n- Streaming export via `ipc.Channel`\n')!
 	}
 
 	for spec in studio_command_specs() {

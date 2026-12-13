@@ -120,7 +120,7 @@ fn (mut s LoopbackFixtureServer) serve_loop() {
 		} else if req.contains('GET /bad-mime') {
 			conn.write_string('HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 9\r\nConnection: close\r\n\r\n<h1>hi</h1>') or {}
 		} else {
-			payload := 'vulpi-binary-artifact-v0.15.0'
+			payload := 'vulpi-binary-artifact'
 			conn.write_string('HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${payload.len}\r\nConnection: close\r\n\r\n${payload}') or {}
 		}
 		conn.close() or {}

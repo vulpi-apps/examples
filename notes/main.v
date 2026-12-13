@@ -1,4 +1,4 @@
-// Example notes is a persistent Vulpi v0.14.0 notes desktop application.
+// Example notes is a persistent Vulpi notes desktop application.
 //
 // It uses the canonical `build_app(backend runtime.Backend, data_dir string)`
 // seam: `main.v` opens a real `runtime.WebviewBackend` serving `index.html`
