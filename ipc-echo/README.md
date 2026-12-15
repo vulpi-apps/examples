@@ -10,7 +10,17 @@ deny-by-default `vulpi.capabilities.PermissionSet` over `vulpi.runtime`:
   allow, unknown-command fail-closed, TypeScript binding export, and
   `runtime.MockBackend` lifecycle.
 
-## Run and test
+## Check environment (`npm` / `npx`)
+
+```bash
+# Works out of the box without V installed; verifies V 0.5.3+ & OS WebView headers:
+npx @vulpi-apps/cli doctor
+```
+
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run
+> `npx vulpi ...` (or use Homebrew / AUR).
+
+## Run and test (V CLI)
 
 ```bash
 v test ipc-echo/

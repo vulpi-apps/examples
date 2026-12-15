@@ -6,7 +6,17 @@ Demonstrates the real `vulpi.plugins.adapters` commands (`fs`, `storage`,
 `PermissionSet`, and hosted by `runtime.WebviewBackend` at
 `vulpi://app/index.html`.
 
-## Setup
+## Quickstart (`npm` / `npx`)
+
+```bash
+# Works out of the box without V installed; verifies V 0.5.3+ & OS WebView headers:
+npx @vulpi-apps/cli doctor
+```
+
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run
+> `npx vulpi ...` (or use Homebrew / AUR).
+
+## V-native setup
 
 Link the `vulpi` checkout root into `~/.vmodules` once:
 
@@ -16,7 +26,7 @@ Link the `vulpi` checkout root into `~/.vmodules` once:
 
 CI dynamically resolves and checks out the latest `vulpi-apps/vulpi` release tag.
 
-## Run and test
+## Run and test (V CLI)
 
 ```bash
 v test plugin-bridge/

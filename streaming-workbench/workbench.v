@@ -147,7 +147,7 @@ pub mut:
 	logger       log.Logger
 	client       http.HttpClient
 	stream_mgr   &http.StreamManager
-	binary_store ipc.BinaryStore
+	binary_store &ipc.BinaryStore
 	ads          adapters.Adapters
 	fixture      &LoopbackFixtureServer  = unsafe { nil }
 	wb           &runtime.WebviewBackend = unsafe { nil }
@@ -229,7 +229,9 @@ pub fn build_app(backend runtime.Backend, cfg WorkbenchConfig) !&WorkbenchApp {
 		logger:       logger
 		client:       client
 		stream_mgr:   http.new_stream_manager()
-		binary_store: ipc.new_binary_store(ipc.default_max_binary_bytes)
+		binary_store: &ipc.BinaryStore{
+			max_total_bytes: ipc.default_max_binary_bytes
+		}
 		ads:          ads
 		fixture:      fixture
 	}

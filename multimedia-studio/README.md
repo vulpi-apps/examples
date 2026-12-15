@@ -13,7 +13,22 @@ range streaming, dynamic capability grants, and native window integration:
 - **Window & paths integration:** `window.*` state/monitor telemetry,
   `plugins.paths.PathResolver`, and native menu definitions.
 
-## Run and test
+## Quickstart (`npm` / `npx`)
+
+```bash
+# Check environment & manifest (works out of the box without V installed):
+npx @vulpi-apps/cli doctor
+npx @vulpi-apps/cli check
+
+# Launch or build natively (requires V 0.5.3+ & OS WebView headers):
+npx @vulpi-apps/cli dev
+npx @vulpi-apps/cli build --profile release
+```
+
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run
+> `npx vulpi ...` (or use Homebrew / AUR).
+
+## Run and test (V CLI)
 
 ```bash
 v test multimedia-studio/
