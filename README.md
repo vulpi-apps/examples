@@ -28,6 +28,7 @@ built against the real `vulpi.*` modules using the canonical
 | [multimedia-studio](multimedia-studio/) | Reference App A: `asset://` HTTP `206 Range` media streaming, `GrantRegistry`, `fs.export_file`, window/monitors | `multimedia-studio/main_test.v` |
 | [ai-app-playground](ai-app-playground/) | Reference App B: `sandboxapp://` custom scheme + `503 -> 200` `SchemeGate`, isolated roots, `ContentRuleList`, confinement | `ai-app-playground/main_test.v` |
 | [streaming-workbench](streaming-workbench/) | Reference App C: `http.stream` SSE over `ipc.Channel`, `http.cancel`, atomic `0600` `http.download`, `vulpi://ipc-bin/`, `opener`/`idle` | `streaming-workbench/main_test.v` |
+| [mobile-probe](mobile-probe/) | Cross-platform Android, iOS Simulator, iOS device, and desktop `WebviewBackend` bridge probe (`os.info` granted, `fs.read` denied) + `vulpi.config.json` `mobile` config | `mobile-probe/main_test.v` |
 
 ## Quickstart (`npm` / `npx` — Recommended)
 
@@ -54,6 +55,15 @@ npx vulpi dev
 npx vulpi build --profile release
 ```
 
+For mobile targets (`v0.17.0+`, demonstrated in [mobile-probe](mobile-probe/)):
+
+```bash
+npx @vulpi-apps/cli doctor --target android
+npx @vulpi-apps/cli build --target android
+npx @vulpi-apps/cli build --target ios-sim   # macOS with Xcode
+npx @vulpi-apps/cli dev --target android     # LAN HTTP server + terminal QR code
+```
+
 ## Alternative channels (Homebrew / AUR / V-native)
 
 - **Homebrew:** `brew tap vulpi-apps/tap && brew install vulpi`
@@ -65,8 +75,9 @@ npx vulpi build --profile release
 ```
 
 CI checks out `vulpi-apps/vulpi` and verifies formatting, headless tests,
-native compilation (Linux, macOS, Windows), `v run` no-display exit, and
-Xvfb `--smoke` runs across all ten examples.
+native compilation (Linux, macOS, Windows), `v run` no-display exit,
+Xvfb `--smoke` runs across all eleven examples, and mobile C-codegen
+(`-os android`, `-os ios`) + Android APK verification on `mobile-probe`.
 
 ## Run and test directly with `v`
 

@@ -88,7 +88,8 @@ jobs:
             examples/desktop-notes-studio \
             examples/multimedia-studio \
             examples/ai-app-playground \
-            examples/streaming-workbench
+            examples/streaming-workbench \
+            examples/mobile-probe
 
       - name: Check Markdown code blocks
         run: |
@@ -103,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc gcc test "$GITHUB_WORKSPACE/examples/$ex/"
           done
@@ -112,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
             echo "=== Building $ex ==="
             bin="$RUNNER_TEMP/vulpi-example-$ex"
             v -no-parallel -cc gcc -o "$bin" "$GITHUB_WORKSPACE/examples/$ex/"
@@ -140,7 +141,7 @@ jobs:
           done
 
           echo "=== Verifying v run (TCC) --smoke under Xvfb and headless no-display ==="
-          for ex in minimal multi-window ipc-echo plugin-bridge notes; do
+          for ex in minimal multi-window ipc-echo plugin-bridge notes mobile-probe; do
             echo "=== v run main.v ($ex --smoke) ==="
             vrun_smoke="$(cd "$GITHUB_WORKSPACE/examples/$ex" && xvfb-run -a v -no-parallel run main.v -- --smoke 2>&1)"
             echo "$vrun_smoke"
@@ -236,7 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc clang test "$GITHUB_WORKSPACE/examples/$ex/"
             echo "=== Compiling $ex ==="
@@ -345,7 +346,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio', 'multimedia-studio', 'ai-app-playground', 'streaming-workbench')
+          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio', 'multimedia-studio', 'ai-app-playground', 'streaming-workbench', 'mobile-probe')
           foreach ($ex in $examples) {
             Write-Host "=== Testing $ex ==="
             & v -no-parallel -cc gcc test "examples/$ex/"
@@ -356,9 +357,192 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "v build $ex failed" }
           }
 
+  mobile-android:
+    name: mobile android & C-codegen (ubuntu-24.04)
+    needs: resolve-vulpi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout examples
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          path: examples
+
+      - name: Checkout Vulpi
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vulpi-apps/vulpi
+          ref: ${{ needs.resolve-vulpi.outputs.tag }}
+          persist-credentials: false
+          path: vulpi
+
+      - name: Setup V
+        uses: vlang/setup-v@39e85ebb450a46c4411a8c23f3fd241e354bdc62
+        with:
+          version: 4446856e74ef128041009d756a0edbf8967a7130
+
+      - name: Link Vulpi into V modules
+        run: |
+          mkdir -p ~/.vmodules
+          ln -sfn "$PWD/vulpi" ~/.vmodules/vulpi
+
+      - name: Verify mobile C-codegen (Android & iOS)
+        run: |
+          set -euo pipefail
+          cd ~/.vmodules
+          v -no-parallel -os android -o "$RUNNER_TEMP/mobile_probe_android.c" "$GITHUB_WORKSPACE/examples/mobile-probe/"
+          v -no-parallel -os ios -o "$RUNNER_TEMP/mobile_probe_ios.c" "$GITHUB_WORKSPACE/examples/mobile-probe/"
+          test -s "$RUNNER_TEMP/mobile_probe_android.c"
+          test -s "$RUNNER_TEMP/mobile_probe_ios.c"
+
+      - name: Ensure Android SDK, NDK, and JDK 17
+        run: |
+          set -euo pipefail
+          if ! command -v javac >/dev/null 2>&1 || ! command -v keytool >/dev/null 2>&1; then
+            if [[ -n "${JAVA_HOME_17_X64:-}" && -x "${JAVA_HOME_17_X64}/bin/javac" ]]; then
+              echo "${JAVA_HOME_17_X64}/bin" >> "$GITHUB_PATH"
+              export PATH="${JAVA_HOME_17_X64}/bin:$PATH"
+            else
+              sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 update
+              sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install --quiet -y --no-install-recommends \
+                openjdk-17-jdk-headless unzip
+            fi
+          fi
+          if ! command -v unzip >/dev/null 2>&1; then
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 update
+            sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 install --quiet -y --no-install-recommends unzip
+          fi
+
+          sdk_root=""
+          for cand in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" "/usr/local/lib/android/sdk" "/opt/android-sdk"; do
+            if [[ -n "$cand" && -d "$cand" ]]; then
+              sdk_root="$cand"
+              break
+            fi
+          done
+          if [[ -z "$sdk_root" ]]; then
+            echo "Android SDK root not found on runner" >&2
+            exit 1
+          fi
+
+          sdkmanager=""
+          for sm in \
+            "$sdk_root/cmdline-tools/latest/bin/sdkmanager" \
+            "$sdk_root/tools/bin/sdkmanager" \
+            "$(command -v sdkmanager 2>/dev/null || true)"; do
+            if [[ -n "$sm" && -x "$sm" ]]; then
+              sdkmanager="$sm"
+              break
+            fi
+          done
+          if [[ -z "$sdkmanager" ]]; then
+            sm_found="$(find "$sdk_root/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+            if [[ -n "$sm_found" && -x "$sm_found" ]]; then
+              sdkmanager="$sm_found"
+            fi
+          fi
+
+          need_pkgs=()
+          if [[ ! -f "$sdk_root/platforms/android-34/android.jar" ]]; then
+            need_pkgs+=("platforms;android-34")
+          fi
+          has_bt=0
+          if [[ -d "$sdk_root/build-tools" ]]; then
+            while IFS= read -r -d '' bt_dir; do
+              if [[ -x "$bt_dir/aapt2" && -x "$bt_dir/d8" && -x "$bt_dir/zipalign" && -x "$bt_dir/apksigner" ]]; then
+                has_bt=1
+                break
+              fi
+            done < <(find "$sdk_root/build-tools" -mindepth 1 -maxdepth 1 -type d -print0 2>/dev/null)
+          fi
+          if [[ "$has_bt" -eq 0 ]]; then
+            need_pkgs+=("build-tools;34.0.0")
+          fi
+
+          ndk_root=""
+          if [[ -d "$sdk_root/ndk" ]]; then
+            while IFS= read -r -d '' nd_dir; do
+              if [[ -d "$nd_dir/toolchains/llvm/prebuilt" ]]; then
+                ndk_root="$nd_dir"
+              fi
+            done < <(find "$sdk_root/ndk" -mindepth 1 -maxdepth 1 -type d -print0 2>/dev/null | sort -z)
+          fi
+          if [[ -z "$ndk_root" ]]; then
+            need_pkgs+=("ndk;27.2.12479018")
+          fi
+
+          if [[ ${#need_pkgs[@]} -gt 0 ]]; then
+            if [[ -z "$sdkmanager" ]]; then
+              echo "sdkmanager unavailable to install: ${need_pkgs[*]}" >&2
+              exit 1
+            fi
+            set +o pipefail
+            yes | "$sdkmanager" --sdk_root="$sdk_root" --licenses >/dev/null 2>&1 || true
+            set -o pipefail
+            "$sdkmanager" --sdk_root="$sdk_root" "${need_pkgs[@]}"
+            if [[ -z "$ndk_root" && -d "$sdk_root/ndk" ]]; then
+              ndk_root="$(find "$sdk_root/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -n 1 || true)"
+            fi
+          fi
+
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          if [[ -n "$ndk_root" && -d "$ndk_root" ]]; then
+            echo "ANDROID_NDK_ROOT=$ndk_root" >> "$GITHUB_ENV"
+          fi
+          javac -version
+          keytool -help >/dev/null
+
+      - name: Build and verify mobile-probe Android APK and QR dev plan
+        run: |
+          set -euo pipefail
+          cd ~/.vmodules
+          v -no-parallel -cc gcc -o "$RUNNER_TEMP/vulpi-cli" vulpi/cmd/vulpi/
+          "$RUNNER_TEMP/vulpi-cli" doctor --target android --json
+
+          proj="$RUNNER_TEMP/mobile-probe"
+          rm -rf "$proj"
+          mkdir -p "$proj"
+          cp -R "$GITHUB_WORKSPACE/examples/mobile-probe/"* "$proj/"
+          cat > "$proj/v.mod" <<'EOF'
+          Module {
+          	name: 'mobile_probe'
+          	version: '0.17.0'
+          	description: 'Vulpi mobile WebviewBackend bridge probe'
+          	dependencies: []
+          }
+          EOF
+
+          "$RUNNER_TEMP/vulpi-cli" build --target android "$proj"
+          apk_path="$proj/target/mobile/android/mobile_probe-release.apk"
+          test -s "$apk_path"
+
+          bt_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
+          "$bt_dir/aapt2" dump badging "$apk_path" | grep -q "package: name='dev.vulpi.mobileprobe'"
+          "$bt_dir/apksigner" verify --verbose "$apk_path"
+          unzip -l "$apk_path" | grep -q "classes.dex"
+          unzip -l "$apk_path" | grep -qE "lib/(arm64-v8a|armeabi-v7a|x86_64)/libvulpi_app\.so"
+
+          dev_json="$("$RUNNER_TEMP/vulpi-cli" dev --target android --json "$proj")"
+          echo "$dev_json"
+          python3 - "$dev_json" <<'PY'
+          import json
+          import sys
+
+          plan = json.loads(sys.argv[1])
+          assert plan["command"] == "dev", plan
+          assert plan["target"] == "android", plan
+          assert plan["plan_only"] is True, plan
+          assert "/install?token=" in plan["install_url"], plan
+          assert plan["qr_payload"] == plan["install_url"], plan
+          assert "##" in plan["qr_ascii"], plan
+          print("MOBILE_DEV_ANDROID_JSON_OK")
+          PY
+
   ci-gate:
     name: CI Gate
-    needs: [linux, darwin, windows]
+    needs: [linux, darwin, windows, mobile-android]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -368,11 +552,13 @@ jobs:
           LINUX_RES: ${{ needs.linux.result }}
           DARWIN_RES: ${{ needs.darwin.result }}
           WINDOWS_RES: ${{ needs.windows.result }}
+          MOBILE_ANDROID_RES: ${{ needs.mobile-android.result }}
         run: |
           echo "linux=$LINUX_RES"
           echo "darwin=$DARWIN_RES"
           echo "windows=$WINDOWS_RES"
-          for r in "$LINUX_RES" "$DARWIN_RES" "$WINDOWS_RES"; do
+          echo "mobile-android=$MOBILE_ANDROID_RES"
+          for r in "$LINUX_RES" "$DARWIN_RES" "$WINDOWS_RES" "$MOBILE_ANDROID_RES"; do
             case "$r" in
               success) ;;
               *) echo "Upstream job failed or was cancelled: $r"; exit 1 ;;
