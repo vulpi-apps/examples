@@ -37,13 +37,9 @@ fn test_playground_scheme_gate_503_then_200_and_app_isolation() {
 	assert probe.csp.contains("connect-src 'none'")
 	assert probe.body_bytes > 0
 
-	// Cross-app traversal fails closed
-	mut traversal_denied := false
-	pg.proto.resolve_uri('sandboxapp://localhost/notes-widget/../../pomodoro-card/index.html') or {
-		assert err.msg().contains('traversal')
-		traversal_denied = true
-	}
-	assert traversal_denied
+	// Cross-app traversal fails closed (ProtocolRegistry H-4 returns HTTP 400)
+	r_trav := pg.proto.resolve_uri('sandboxapp://localhost/notes-widget/../../pomodoro-card/index.html')!
+	assert r_trav.status == 400
 
 	// Symlink or host mismatch fails closed
 	r_host := pg.proto.resolve_uri('sandboxapp://evil.example/notes-widget/index.html')!
