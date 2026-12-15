@@ -102,7 +102,7 @@ pub mut:
 	store        storage.Store
 	logger       log.Logger
 	tracker      process_info.Tracker
-	binary_store ipc.BinaryStore
+	binary_store &ipc.BinaryStore
 	wb           &runtime.WebviewBackend = unsafe { nil }
 }
 
@@ -397,7 +397,9 @@ pub fn build_app(backend runtime.Backend, cfg StudioConfig) !&StudioApp {
 		store:        store
 		logger:       log.new_logger(.info)
 		tracker:      process_info.new_tracker()
-		binary_store: ipc.new_binary_store(ipc.default_max_binary_bytes)
+		binary_store: &ipc.BinaryStore{
+			max_total_bytes: ipc.default_max_binary_bytes
+		}
 	}
 	mut b := backend
 	if mut b is runtime.WebviewBackend {
