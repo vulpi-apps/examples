@@ -29,9 +29,30 @@ built against the real `vulpi.*` modules using the canonical
 | [ai-app-playground](ai-app-playground/) | Reference App B: `sandboxapp://` custom scheme + `503 -> 200` `SchemeGate`, isolated roots, `ContentRuleList`, confinement | `ai-app-playground/main_test.v` |
 | [streaming-workbench](streaming-workbench/) | Reference App C: `http.stream` SSE over `ipc.Channel`, `http.cancel`, atomic `0600` `http.download`, `vulpi://ipc-bin/`, `opener`/`idle` | `streaming-workbench/main_test.v` |
 
-## Setup
+## Quickstart (`npm` / `npx` — Recommended)
 
-Install Vulpi or link a local `vulpi` checkout into `~/.vmodules`:
+Install the official Vulpi CLI via npm (or invoke it directly with `npx`) — no global `vulpi` install required:
+
+```bash
+npm install --save-dev @vulpi-apps/cli
+npx @vulpi-apps/cli doctor
+```
+
+- `npx vulpi doctor` and `npx vulpi check` run out of the box without V installed. `doctor` checks whether **V `0.5.3+`** and your OS WebView headers (**Linux WebKitGTK 4.1**, **macOS WKWebView**, or **Windows WebView2**) are ready for native builds.
+- For manifest-backed reference apps (`desktop-notes-studio`, `multimedia-studio`, `ai-app-playground`, `streaming-workbench`), run from the example directory once V + WebView headers are ready:
+
+```bash
+cd multimedia-studio
+npx vulpi check
+npx vulpi dev
+npx vulpi build --profile release
+```
+
+## Alternative channels (Homebrew / AUR / V-native)
+
+- **Homebrew:** `brew tap vulpi-apps/tap && brew install vulpi`
+- **Arch Linux AUR:** `yay -S vulpi-bin` (prebuilt) or `yay -S vulpi` (source)
+- **V-native module setup:** Install Vulpi or link a local `vulpi` checkout into `~/.vmodules`:
 
 ```bash
 ./plugin-bridge/setup.sh
@@ -41,7 +62,7 @@ CI checks out `vulpi-apps/vulpi` and verifies formatting, headless tests,
 native compilation (Linux, macOS, Windows), `v run` no-display exit, and
 Xvfb `--smoke` runs across all ten examples.
 
-## Run and test locally
+## Run and test directly with `v`
 
 Check `pgrep -a -x v` first, run from `~/.vmodules`, and serialize local V
 commands with `flock` and a 2 GiB memory scope:

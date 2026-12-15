@@ -15,7 +15,21 @@ A multi-capability desktop workspace demonstrating Vulpi end to end:
 - **Native desktop integration:** Application & context menus (`webview.MenuItem`), native
   folder dialog (`webview.pick_path`), and opt-in system tray (`webview.run_with_tray`).
 
-## Run and test
+## Quickstart (`npm` / `npx`)
+
+```bash
+# Check environment & manifest (works out of the box without V installed):
+npx @vulpi-apps/cli doctor
+npx @vulpi-apps/cli check
+
+# Launch or build natively (requires V 0.5.3+ & OS WebView headers):
+npx @vulpi-apps/cli dev
+npx @vulpi-apps/cli build --profile release
+```
+
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run `npx vulpi ...` (or use Homebrew / AUR).
+
+## Run and test (V CLI)
 
 ```bash
 v test desktop-notes-studio/

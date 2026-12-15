@@ -11,7 +11,16 @@ Persistent desktop notes app backed by `vulpi.plugins.storage`,
   capability denials, and embedded asset resolution via
   `runtime.MockBackend`.
 
-## Run and test
+## Check environment (`npm` / `npx`)
+
+```bash
+# Works out of the box without V installed; verifies V 0.5.3+ & OS WebView headers:
+npx @vulpi-apps/cli doctor
+```
+
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run `npx vulpi ...` (or use Homebrew / AUR).
+
+## Run and test (V CLI)
 
 ```bash
 v test notes/
