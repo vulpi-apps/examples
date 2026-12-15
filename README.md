@@ -31,15 +31,21 @@ built against the real `vulpi.*` modules using the canonical
 
 ## Quickstart (`npm` / `npx` — Recommended)
 
-Install the official Vulpi CLI via npm (or invoke it directly with `npx`) — no global `vulpi` install required:
+Install the official Vulpi CLI via npm (or invoke it directly with `npx`) — no
+global `vulpi` install required:
 
 ```bash
 npm install --save-dev @vulpi-apps/cli
 npx @vulpi-apps/cli doctor
 ```
 
-- `npx vulpi doctor` and `npx vulpi check` run out of the box without V installed. `doctor` checks whether **V `0.5.3+`** and your OS WebView headers (**Linux WebKitGTK 4.1**, **macOS WKWebView**, or **Windows WebView2**) are ready for native builds.
-- For manifest-backed reference apps (`desktop-notes-studio`, `multimedia-studio`, `ai-app-playground`, `streaming-workbench`), run from the example directory once V + WebView headers are ready:
+- `npx vulpi doctor` and `npx vulpi check` run out of the box without V
+  installed. `doctor` checks whether **V `0.5.3+`** and your OS WebView headers
+  (**Linux WebKitGTK 4.1**, **macOS WKWebView**, or **Windows WebView2**) are
+  ready for native builds.
+- For manifest-backed reference apps (`desktop-notes-studio`,
+  `multimedia-studio`, `ai-app-playground`, `streaming-workbench`), run from the
+  example directory once V + WebView headers are ready:
 
 ```bash
 cd multimedia-studio

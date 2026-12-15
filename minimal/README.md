@@ -15,7 +15,8 @@ The smallest Vulpi desktop application using the canonical
 npx @vulpi-apps/cli doctor
 ```
 
-> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run `npx vulpi ...` (or use Homebrew / AUR).
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run
+> `npx vulpi ...` (or use Homebrew / AUR).
 
 ## Run and test (V CLI)
 

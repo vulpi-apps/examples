@@ -25,7 +25,8 @@ npx @vulpi-apps/cli dev
 npx @vulpi-apps/cli build --profile release
 ```
 
-> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run `npx vulpi ...` (or use Homebrew / AUR).
+> Tip: Install locally with `npm install --save-dev @vulpi-apps/cli` to run
+> `npx vulpi ...` (or use Homebrew / AUR).
 
 ## Run and test (V CLI)
 
