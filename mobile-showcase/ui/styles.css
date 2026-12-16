@@ -1,0 +1,94 @@
+:root {
+  --safe-top: var(--vulpi-safe-area-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--vulpi-safe-area-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--vulpi-safe-area-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--vulpi-safe-area-left, env(safe-area-inset-left, 0px));
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+}
+
+.shell {
+  max-width: 44rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.hero,
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fb923c;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+.lead {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #f97316;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #334155;
+  color: #f8fafc;
+}
+
+audio {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+pre {
+  margin: 10px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  overflow-x: auto;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

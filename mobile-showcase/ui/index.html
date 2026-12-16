@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Vulpi Mobile Showcase</title>
+  <link rel="stylesheet" href="vulpi://app/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Vulpi v0.18.0 Mobile Showcase</p>
+      <h1>Mobile Plugins &amp; Runtime</h1>
+      <p class="lead">Safe-area edge-to-edge UI, P0 mobile plugins, <code>asset://</code> range media, and <code>BinaryStore</code>.</p>
+    </header>
+
+    <section class="card">
+      <h2>Status Bar &amp; Permissions</h2>
+      <div class="actions">
+        <button id="btn-sb-light" type="button">Status Bar Light</button>
+        <button id="btn-sb-dark" type="button" class="secondary">Status Bar Dark</button>
+        <button id="btn-perm-cam" type="button">Check Camera</button>
+        <button id="btn-perm-req" type="button" class="secondary">Request Notifications</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Haptics, Share &amp; Biometrics</h2>
+      <div class="actions">
+        <button id="btn-haptics" type="button">Haptics Impact</button>
+        <button id="btn-share" type="button">Share Showcase</button>
+        <button id="btn-bio" type="button">Biometric Auth</button>
+        <button id="btn-denied" type="button" class="secondary">Test Denied fs.read</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Media (asset:// Range) &amp; BinaryStore</h2>
+      <audio id="audio-player" controls preload="metadata"></audio>
+      <div class="actions">
+        <button id="btn-range" type="button">Probe asset:// 206 Range</button>
+        <button id="btn-binary" type="button">BinaryStore Round-Trip</button>
+        <button id="btn-summary" type="button" class="secondary">Telemetry Summary</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Output &amp; Mobile Events</h2>
+      <pre id="output" aria-live="polite">Ready.</pre>
+      <pre id="events">Waiting for deep-link://new-url or mobile:back_pressed...</pre>
+    </section>
+  </main>
+  <script src="vulpi://app/app.js"></script>
+</body>
+</html>
