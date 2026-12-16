@@ -56,7 +56,8 @@ npx vulpi dev
 npx vulpi build --profile release
 ```
 
-For mobile targets (`v0.18.0+`, demonstrated in [mobile-probe](mobile-probe/) and [mobile-showcase](mobile-showcase/)):
+For mobile targets (`v0.18.0+`, demonstrated in [mobile-probe](mobile-probe/)
+and [mobile-showcase](mobile-showcase/)):
 
 ```bash
 npx @vulpi-apps/cli doctor --target android
