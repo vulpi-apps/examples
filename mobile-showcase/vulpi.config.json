@@ -1,0 +1,73 @@
+{
+  "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
+  "id": "dev.vulpi.mobileshowcase",
+  "name": "mobile_showcase",
+  "version": "0.18.0",
+  "description": "Vulpi v0.18.0 mobile P0 plugins, safe-area, asset:// range, BinaryStore, and deep-link showcase",
+  "entry": "main.v",
+  "windows": [
+    {
+      "id": "main",
+      "title": "Vulpi Mobile Showcase",
+      "width": 420,
+      "height": 840,
+      "url": "vulpi://app/index.html",
+      "origins": ["vulpi://app"]
+    }
+  ],
+  "allow": [
+    { "window": "main", "command": "os.info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "power.info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "connectivity.info", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "permissions.check", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "permissions.request", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "haptics.impact", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "haptics.notification", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "haptics.selection", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "haptics.vibrate", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "share.can_share", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "share.share", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "biometrics.is_available", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "biometrics.authenticate", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "window.set_status_bar", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.permission.camera", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.permission.notifications", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.permission.biometrics", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "asset.register", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "grant.check", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "showcase.range_probe", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "showcase.binary_roundtrip", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "showcase.summary", "origins": ["vulpi://app"] }
+  ],
+  "remote": {
+    "allow_remote": false,
+    "allow_insecure_http": false,
+    "navigation_allowlist": [],
+    "csp": "default-src 'self' vulpi: asset:; media-src 'self' asset: vulpi:; style-src 'self' 'unsafe-inline' vulpi:; script-src 'self' vulpi:;"
+  },
+  "mobile": {
+    "bundle_id": "dev.vulpi.mobileshowcase",
+    "orientation": "unspecified",
+    "status_bar": {
+      "style": "light",
+      "background": "#0f172a",
+      "overlay": true,
+      "visible": true
+    },
+    "url_schemes": ["vulpishowcase"],
+    "permissions": ["camera", "notifications", "biometrics"],
+    "android": {
+      "min_sdk": 24,
+      "target_sdk": 34,
+      "application_id": "dev.vulpi.mobileshowcase"
+    },
+    "ios": {
+      "deployment_target": "15.0",
+      "bundle_id": "dev.vulpi.mobileshowcase",
+      "usage_descriptions": {
+        "NSCameraUsageDescription": "Demonstrates runtime camera permission checks in mobile-showcase.",
+        "NSFaceIDUsageDescription": "Demonstrates native Face ID / Touch ID authentication."
+      }
+    }
+  }
+}

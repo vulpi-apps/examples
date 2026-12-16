@@ -89,7 +89,8 @@ jobs:
             examples/multimedia-studio \
             examples/ai-app-playground \
             examples/streaming-workbench \
-            examples/mobile-probe
+            examples/mobile-probe \
+            examples/mobile-showcase
 
       - name: Check Markdown code blocks
         run: |
@@ -104,7 +105,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe mobile-showcase; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc gcc test "$GITHUB_WORKSPACE/examples/$ex/"
           done
@@ -113,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe mobile-showcase; do
             echo "=== Building $ex ==="
             bin="$RUNNER_TEMP/vulpi-example-$ex"
             v -no-parallel -cc gcc -o "$bin" "$GITHUB_WORKSPACE/examples/$ex/"
@@ -164,7 +165,7 @@ jobs:
             fi
           done
 
-          for ex in markdown-editor desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench; do
+          for ex in markdown-editor desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-showcase; do
             echo "=== v run . ($ex --smoke) ==="
             vrun_smoke="$(cd "$GITHUB_WORKSPACE/examples/$ex" && xvfb-run -a v -no-parallel run . -- --smoke 2>&1)"
             echo "$vrun_smoke"
@@ -202,6 +203,14 @@ jobs:
           echo "=== Running plugin-bridge (--headless) ==="
           "$RUNNER_TEMP/vulpi-example-plugin-bridge" --headless
 
+          echo "=== Verifying mobile C-codegen (-os android / -os ios) ==="
+          for ex in mobile-probe mobile-showcase; do
+            v -no-parallel -os android -o "$RUNNER_TEMP/${ex}_android.c" "$GITHUB_WORKSPACE/examples/$ex/"
+            test -s "$RUNNER_TEMP/${ex}_android.c"
+            v -no-parallel -os ios -o "$RUNNER_TEMP/${ex}_ios.c" "$GITHUB_WORKSPACE/examples/$ex/"
+            test -s "$RUNNER_TEMP/${ex}_ios.c"
+          done
+
   darwin:
     name: darwin (macos-15)
     needs: resolve-vulpi
@@ -237,7 +246,7 @@ jobs:
         run: |
           set -euo pipefail
           cd ~/.vmodules
-          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe; do
+          for ex in minimal multi-window markdown-editor ipc-echo plugin-bridge notes desktop-notes-studio multimedia-studio ai-app-playground streaming-workbench mobile-probe mobile-showcase; do
             echo "=== Testing $ex ==="
             v -no-parallel -cc clang test "$GITHUB_WORKSPACE/examples/$ex/"
             echo "=== Compiling $ex ==="
@@ -346,7 +355,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio', 'multimedia-studio', 'ai-app-playground', 'streaming-workbench', 'mobile-probe')
+          $examples = @('minimal', 'multi-window', 'markdown-editor', 'ipc-echo', 'plugin-bridge', 'notes', 'desktop-notes-studio', 'multimedia-studio', 'ai-app-playground', 'streaming-workbench', 'mobile-probe', 'mobile-showcase')
           foreach ($ex in $examples) {
             Write-Host "=== Testing $ex ==="
             & v -no-parallel -cc gcc test "examples/$ex/"
@@ -508,7 +517,7 @@ jobs:
           cat > "$proj/v.mod" <<'EOF'
           Module {
           	name: 'mobile_probe'
-          	version: '0.17.0'
+          	version: '0.18.0'
           	description: 'Vulpi mobile WebviewBackend bridge probe'
           	dependencies: []
           }

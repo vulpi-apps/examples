@@ -14,7 +14,25 @@ fn test_build_app_lifecycle_with_mock_backend() {
 	info := app.dispatch_command(command_os_info, '')!
 	assert info.contains('"os_name"')
 
-	done := app.dispatch_command(command_probe_done, '{"granted":${info},"denied":"DENIED:capability denied"}')!
+	pwr := app.dispatch_command(command_power_info, '')!
+	assert pwr.contains('"battery_percent"') || pwr.contains('"on_battery"')
+
+	conn := app.dispatch_command(command_connectivity_info, '')!
+	assert conn.contains('"online"')
+
+	cam := app.dispatch_command(command_permissions_check, 'camera')!
+	assert cam.contains('"permission":"camera"')
+	assert cam.contains('"state":"granted"') || cam.contains('"state":"unsupported"')
+
+	mic := app.dispatch_command(command_permissions_check, 'microphone')!
+	assert mic.contains('"permission":"microphone"')
+	assert mic.contains('"state":"denied"')
+	assert mic.contains('denied by capability policy')
+
+	sb := app.dispatch_command(command_window_set_status_bar, 'light')!
+	assert sb == 'ok'
+
+	done := app.dispatch_command(command_probe_done, '{"granted":${info},"power":${pwr},"connectivity":${conn},"permission_camera":${cam},"status_bar":"${sb}","denied":"DENIED:capability denied"}')!
 	assert done == 'ok'
 
 	app.shutdown()!
@@ -25,6 +43,10 @@ fn test_build_app_lifecycle_with_mock_backend() {
 fn test_mobile_probe_permissions_deny_by_default() {
 	perms := mobile_probe_permissions()
 	assert perms.check(command_os_info, mobile_probe_window, mobile_probe_origin)
+	assert perms.check(command_power_info, mobile_probe_window, mobile_probe_origin)
+	assert perms.check(command_connectivity_info, mobile_probe_window, mobile_probe_origin)
+	assert perms.check(command_permissions_check, mobile_probe_window, mobile_probe_origin)
+	assert perms.check(command_window_set_status_bar, mobile_probe_window, mobile_probe_origin)
 	assert perms.check(command_probe_done, mobile_probe_window, mobile_probe_origin)
 	assert !perms.check('fs.read', mobile_probe_window, mobile_probe_origin)
 	assert !perms.check(command_os_info, mobile_probe_window, 'https://evil.example')
@@ -53,5 +75,7 @@ fn test_webview_backend_serves_mobile_probe_asset() {
 	_ := build_app(wb)!
 	resp := webview.resolve_protocol_uri('vulpi://app/index.html')!
 	assert resp.status == 200
-	assert resp.body.bytestr().contains('Vulpi Mobile Probe')
+	body := resp.body.bytestr()
+	assert body.contains('Vulpi Mobile Probe')
+	assert body.contains('--vulpi-safe-area-top')
 }

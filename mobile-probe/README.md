@@ -3,15 +3,17 @@
 Cross-platform `vulpi.runtime.WebviewBackend` bridge verification app targeting
 Android, iOS Simulator, iOS device, and desktop hosts.
 
-It serves `vulpi://app/index.html` with inline JavaScript that invokes:
+It serves `vulpi://app/index.html` with safe-area CSS custom properties
+(`--vulpi-safe-area-top|right|bottom|left`) and inline JavaScript that:
 
-- `window.__vulpi__.invoke('os.info', {})` — granted for `vulpi://app`
-- `window.__vulpi__.invoke('fs.read', { path: '/etc/passwd' })` — denied by the
-  default deny-by-default `capabilities.PermissionSet`
-- `window.__vulpi__.invoke('probe.done', ...)` — validates the bridge report and
-  prints `MOBILE_PROBE_BRIDGE_OK`
+- Invokes `os.info`, `power.info`, `connectivity.info`, `permissions.check`, and
+  `window.set_status_bar` (granted for `vulpi://app`)
+- Attempts `fs.read` (`/etc/passwd`) — denied by default via
+  `capabilities.PermissionSet`
+- Listens for `deep-link://new-url` and `mobile:back_pressed` mobile events
+- Calls `probe.done` to validate the report and print `MOBILE_PROBE_BRIDGE_OK`
 
-## Quickstart (`npm` / `npx` + Vulpi `v0.17.0+`)
+## Quickstart (`npm` / `npx` + Vulpi `v0.18.0+`)
 
 Stage `mobile-probe` into a standalone project directory with a `v.mod` manifest
 (or run from a scaffolded project):
@@ -22,7 +24,7 @@ cp -R mobile-probe/* "$proj/"
 cat > "$proj/v.mod" <<'EOF'
 Module {
 	name: 'mobile_probe'
-	version: '0.17.0'
+	version: '0.18.0'
 	description: 'Vulpi mobile WebviewBackend bridge probe'
 	dependencies: ['https://github.com/vulpi-apps/vulpi']
 }
