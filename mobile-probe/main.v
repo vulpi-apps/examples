@@ -347,7 +347,7 @@ fn main() {
 			fail_exit(err)
 			return
 		}
-		probe_payload := '{"granted":${info},"power":${power_json},"connectivity":${conn_json},"permission_camera":${perm_json},"status_bar":${sb_json},"denied":"DENIED:capabilities: command denied"}'
+		probe_payload := '{"granted":${info},"power":${power_json},"connectivity":${conn_json},"permission_camera":${perm_json},"status_bar":"${sb_json}","denied":"DENIED:capabilities: command denied"}'
 		done := app.dispatch_command(command_probe_done, probe_payload) or {
 			fail_exit(err)
 			return
