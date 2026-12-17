@@ -2,8 +2,8 @@
   "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
   "id": "dev.vulpi.mobileshowcase",
   "name": "mobile_showcase",
-  "version": "0.20.0",
-  "description": "Vulpi v0.20.0 mobile P0/P1 plugins, capture_snapshot, safe-area, asset:// range, BinaryStore, and deep-link showcase",
+  "version": "0.20.1",
+  "description": "Vulpi v0.20.1 mobile P0/P1 plugins, capture_snapshot, safe-area, asset:// range, BinaryStore, and deep-link showcase",
   "entry": "main.v",
   "windows": [
     {

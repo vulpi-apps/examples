@@ -1,6 +1,6 @@
 # mobile-showcase (Android, iOS, and Desktop)
 
-Reference mobile showcase for Vulpi `v0.20.0+` demonstrating:
+Reference mobile showcase for Vulpi `v0.20.1+` demonstrating:
 
 - P0 mobile plugins: `vulpi.plugins.haptics`, `vulpi.plugins.share`, and
   `vulpi.plugins.biometrics`
