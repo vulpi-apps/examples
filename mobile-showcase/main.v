@@ -7,7 +7,10 @@ module main
 import os
 import vulpi.plugins.adapters
 import vulpi.plugins.biometrics
+import vulpi.plugins.camera
+import vulpi.plugins.geolocation
 import vulpi.plugins.haptics
+import vulpi.plugins.keyboard
 import vulpi.plugins.paths
 import vulpi.plugins.share
 import vulpi.runtime
@@ -89,10 +92,27 @@ fn main() {
 				authenticated: true
 			}
 		})
+		geolocation.set_driver_for_test(fn (_opts geolocation.PositionOptions) !geolocation.Position {
+			return geolocation.Position{
+				latitude:  37.7749
+				longitude: -122.4194
+				accuracy:  5.0
+			}
+		}, none, none)
+		keyboard.set_driver_for_test(fn () ! {}, fn () ! {}, fn (_mode keyboard.ResizeMode) ! {})
+		camera.set_driver_for_test(none, none, fn (_opts camera.BarcodeOptions) !camera.BarcodeResult {
+			return camera.BarcodeResult{
+				value:  'https://vulpi.dev'
+				format: 'qr'
+			}
+		})
 		defer {
 			haptics.set_driver_for_test(none)
 			share.set_driver_for_test(none, none)
 			biometrics.set_driver_for_test(none, none)
+			geolocation.set_driver_for_test(none, none, none)
+			keyboard.set_driver_for_test(none, none, none)
+			camera.set_driver_for_test(none, none, none)
 		}
 
 		hap := sc.app.dispatch_command(adapters.command_haptics_impact, '{"style":"medium"}') or {
@@ -104,6 +124,18 @@ fn main() {
 			return
 		}
 		bio := sc.app.dispatch_command(adapters.command_biometrics_authenticate, '{"reason":"Smoke"}') or {
+			fail_exit(err)
+			return
+		}
+		geo := sc.app.dispatch_command(adapters.command_geolocation_get_current_position, '{"enable_high_accuracy":true}') or {
+			fail_exit(err)
+			return
+		}
+		kbd := sc.app.dispatch_command(adapters.command_keyboard_set_resize_mode, '{"mode":"body"}') or {
+			fail_exit(err)
+			return
+		}
+		cam := sc.app.dispatch_command(adapters.command_camera_scan_barcode, '{"formats":["qr"]}') or {
 			fail_exit(err)
 			return
 		}
@@ -131,7 +163,7 @@ fn main() {
 			fail_exit(err)
 			return
 		}
-		println('mobile-showcase: smoke ok haptics=${hap} share=${shr} bio=${bio} range=${rng} bin=${bin} sum=${sum}')
+		println('mobile-showcase: smoke ok haptics=${hap} share=${shr} bio=${bio} geo=${geo} kbd=${kbd} cam=${cam} range=${rng} bin=${bin} sum=${sum}')
 		return
 	}
 	wb.run() or { fail_exit(err) }

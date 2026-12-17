@@ -41,6 +41,18 @@ document.getElementById('btn-bio')?.addEventListener('click', () =>
 document.getElementById('btn-denied')?.addEventListener('click', () =>
   callBridge('fs.read', { path: '/etc/passwd' })
 );
+document.getElementById('btn-geo')?.addEventListener('click', () =>
+  callBridge('geolocation.get_current_position', { enable_high_accuracy: true })
+);
+document.getElementById('btn-kb-show')?.addEventListener('click', () =>
+  callBridge('keyboard.show', {})
+);
+document.getElementById('btn-scan-qr')?.addEventListener('click', () =>
+  callBridge('camera.scan_barcode', { formats: ['qr'] })
+);
+document.getElementById('btn-snapshot')?.addEventListener('click', () =>
+  callBridge('webview.capture_snapshot', { format: 'png', quality: 90 })
+);
 document.getElementById('btn-range')?.addEventListener('click', async () => {
   const res = await callBridge('showcase.range_probe', { range: 'bytes=0-15' });
   try {

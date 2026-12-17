@@ -2,8 +2,8 @@
   "$schema": "https://vulpi-apps.github.io/schemas/v1/vulpi.config.schema.json",
   "id": "dev.vulpi.mobileshowcase",
   "name": "mobile_showcase",
-  "version": "0.18.0",
-  "description": "Vulpi v0.18.0 mobile P0 plugins, safe-area, asset:// range, BinaryStore, and deep-link showcase",
+  "version": "0.19.0",
+  "description": "Vulpi v0.19.0 mobile P0/P1 plugins, capture_snapshot, safe-area, asset:// range, BinaryStore, and deep-link showcase",
   "entry": "main.v",
   "windows": [
     {
@@ -29,9 +29,21 @@
     { "window": "main", "command": "share.share", "origins": ["vulpi://app"] },
     { "window": "main", "command": "biometrics.is_available", "origins": ["vulpi://app"] },
     { "window": "main", "command": "biometrics.authenticate", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "geolocation.get_current_position", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "geolocation.watch_position", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "geolocation.clear_watch", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "keyboard.show", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "keyboard.hide", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "keyboard.set_resize_mode", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "camera.capture_photo", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "camera.pick_image", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "camera.scan_barcode", "origins": ["vulpi://app"] },
     { "window": "main", "command": "window.set_status_bar", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.capture_snapshot", "origins": ["vulpi://app"] },
     { "window": "main", "command": "webview.permission.camera", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.permission.geolocation", "origins": ["vulpi://app"] },
     { "window": "main", "command": "webview.permission.notifications", "origins": ["vulpi://app"] },
+    { "window": "main", "command": "webview.permission.photos", "origins": ["vulpi://app"] },
     { "window": "main", "command": "webview.permission.biometrics", "origins": ["vulpi://app"] },
     { "window": "main", "command": "asset.register", "origins": ["vulpi://app"] },
     { "window": "main", "command": "grant.check", "origins": ["vulpi://app"] },
@@ -55,7 +67,7 @@
       "visible": true
     },
     "url_schemes": ["vulpishowcase"],
-    "permissions": ["camera", "notifications", "biometrics"],
+    "permissions": ["camera", "geolocation", "notifications", "photos", "biometrics"],
     "android": {
       "min_sdk": 24,
       "target_sdk": 34,
@@ -65,7 +77,9 @@
       "deployment_target": "15.0",
       "bundle_id": "dev.vulpi.mobileshowcase",
       "usage_descriptions": {
-        "NSCameraUsageDescription": "Demonstrates runtime camera permission checks in mobile-showcase.",
+        "NSCameraUsageDescription": "Demonstrates runtime camera capture and barcode scanning in mobile-showcase.",
+        "NSLocationWhenInUseUsageDescription": "Demonstrates geolocation telemetry in mobile-showcase.",
+        "NSPhotoLibraryUsageDescription": "Demonstrates photo library image picking in mobile-showcase.",
         "NSFaceIDUsageDescription": "Demonstrates native Face ID / Touch ID authentication."
       }
     }
