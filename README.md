@@ -29,7 +29,7 @@ built against the real `vulpi.*` modules using the canonical
 | [ai-app-playground](ai-app-playground/) | Reference App B: `sandboxapp://` custom scheme + `503 -> 200` `SchemeGate`, isolated roots, `ContentRuleList`, confinement | `ai-app-playground/main_test.v` |
 | [streaming-workbench](streaming-workbench/) | Reference App C: `http.stream` SSE over `ipc.Channel`, `http.cancel`, atomic `0600` `http.download`, `vulpi://ipc-bin/`, `opener`/`idle` | `streaming-workbench/main_test.v` |
 | [mobile-probe](mobile-probe/) | Cross-platform Android, iOS Simulator, iOS device, and desktop `WebviewBackend` bridge probe (`os.info`/`power.info`/`connectivity.info`/`permissions.check`/`window.set_status_bar` granted, `fs.read` denied) + safe-area CSS & deep links | `mobile-probe/main_test.v` |
-| [mobile-showcase](mobile-showcase/) | Reference Mobile Showcase (`v0.19.0+`): P0/P1 mobile plugins (`haptics`, `share`, `biometrics`, `geolocation`, `keyboard`, `camera`), `webview.capture_snapshot`, OS runtime permissions, status bar, safe-area CSS, `asset://` HTTP `206 Range`, `BinaryStore`, and deep-link / back events | `mobile-showcase/main_test.v` |
+| [mobile-showcase](mobile-showcase/) | Reference Mobile Showcase (`v0.20.0+`): P0/P1 mobile plugins (`haptics`, `share`, `biometrics`, `geolocation`, `keyboard`, `camera`), `webview.capture_snapshot`, OS runtime permissions, status bar, safe-area CSS, `asset://` HTTP `206 Range`, `BinaryStore`, and deep-link / back events | `mobile-showcase/main_test.v` |
 
 ## Quickstart (`npm` / `npx`, recommended)
 
@@ -56,7 +56,7 @@ npx vulpi dev
 npx vulpi build --profile release
 ```
 
-For mobile targets (`v0.19.0+`, demonstrated in [mobile-probe](mobile-probe/)
+For mobile targets (`v0.20.0+`, demonstrated in [mobile-probe](mobile-probe/)
 and [mobile-showcase](mobile-showcase/)):
 
 ```bash
