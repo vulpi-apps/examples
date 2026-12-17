@@ -31,9 +31,9 @@ built against the real `vulpi.*` modules using the canonical
 | [mobile-probe](mobile-probe/) | Cross-platform Android, iOS Simulator, iOS device, and desktop `WebviewBackend` bridge probe (`os.info`/`power.info`/`connectivity.info`/`permissions.check`/`window.set_status_bar` granted, `fs.read` denied) + safe-area CSS & deep links | `mobile-probe/main_test.v` |
 | [mobile-showcase](mobile-showcase/) | Reference Mobile Showcase (`v0.19.0+`): P0/P1 mobile plugins (`haptics`, `share`, `biometrics`, `geolocation`, `keyboard`, `camera`), `webview.capture_snapshot`, OS runtime permissions, status bar, safe-area CSS, `asset://` HTTP `206 Range`, `BinaryStore`, and deep-link / back events | `mobile-showcase/main_test.v` |
 
-## Quickstart (`npm` / `npx` — Recommended)
+## Quickstart (`npm` / `npx`, recommended)
 
-Install the official Vulpi CLI via npm (or invoke it directly with `npx`) — no
+Install the official Vulpi CLI via npm, or run it directly with `npx`. No
 global `vulpi` install required:
 
 ```bash

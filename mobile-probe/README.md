@@ -8,7 +8,7 @@ It serves `vulpi://app/index.html` with safe-area CSS custom properties
 
 - Invokes `os.info`, `power.info`, `connectivity.info`, `permissions.check`, and
   `window.set_status_bar` (granted for `vulpi://app`)
-- Attempts `fs.read` (`/etc/passwd`) — denied by default via
+- Attempts `fs.read` (`/etc/passwd`), denied by default via
   `capabilities.PermissionSet`
 - Listens for `deep-link://new-url` and `mobile:back_pressed` mobile events
 - Calls `probe.done` to validate the report and print `MOBILE_PROBE_BRIDGE_OK`
