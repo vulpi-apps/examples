@@ -1,10 +1,12 @@
 # mobile-showcase (Android, iOS, and Desktop)
 
-Reference mobile showcase for Vulpi `v0.18.0+` demonstrating:
+Reference mobile showcase for Vulpi `v0.19.0+` demonstrating:
 
 - P0 mobile plugins: `vulpi.plugins.haptics`, `vulpi.plugins.share`, and
-  `vulpi.plugins.biometrics` (fail-closed `UnsupportedError` on desktop,
-  deterministic driver hooks in tests)
+  `vulpi.plugins.biometrics`
+- P1 mobile plugins & snapshot: `vulpi.plugins.geolocation` (`watch_position`),
+  `vulpi.plugins.keyboard`, `vulpi.plugins.camera`, and `webview.capture_snapshot`
+  (fail-closed `UnsupportedError` on desktop, deterministic driver hooks in tests)
 - Runtime OS permissions (`permissions.check` / `permissions.request`) and
   `window.set_status_bar`
 - Safe-area CSS custom properties (`--vulpi-safe-area-top|right|bottom|left`)

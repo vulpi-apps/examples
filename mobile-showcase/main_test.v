@@ -4,7 +4,10 @@ import os
 import vulpi.ipc
 import vulpi.plugins.adapters
 import vulpi.plugins.biometrics
+import vulpi.plugins.camera
+import vulpi.plugins.geolocation
 import vulpi.plugins.haptics
+import vulpi.plugins.keyboard
 import vulpi.plugins.share
 import vulpi.runtime
 import vulpi.webview
@@ -48,6 +51,11 @@ fn test_showcase_lifecycle_and_asset_binary_flows() {
 	assert cam.contains('"permission":"camera"')
 	sb := sc.app.dispatch_command(adapters.command_window_set_status_bar, '{"style":"dark","background":"#111827","overlay":false,"visible":true}')!
 	assert sb == 'ok'
+
+	snap := sc.app.dispatch_command(adapters.command_webview_capture_snapshot, '{"format":"png","quality":90}')!
+	assert snap.contains('"format":"png"')
+	assert snap.contains('"mime_type":"image/png"')
+	assert snap.contains('"bytes_len":8')
 
 	sum := sc.app.dispatch_command(command_showcase_summary, '')!
 	assert sum.contains('"chime_asset_url":"asset://')
@@ -120,6 +128,101 @@ fn test_showcase_p0_plugins_fail_closed_and_driver_hooks() {
 	assert bio_avail.contains('"biometry_type":"face_id"')
 	bio_auth := sc.app.dispatch_command(adapters.command_biometrics_authenticate, '{"reason":"Unlock"}')!
 	assert bio_auth.contains('"authenticated":true')
+}
+
+fn test_showcase_p1_plugins_and_snapshot_fail_closed_and_driver_hooks() {
+	dir := temp_showcase_dir('p1')
+	defer { os.rmdir_all(dir) or {} }
+
+	mut backend := &runtime.MockBackend{}
+	mut sc := build_app(backend, ShowcaseConfig{
+		data_dir: dir
+	})!
+	defer { sc.close() }
+	sc.app.run()!
+	defer { sc.app.shutdown() or {} }
+
+	// Fail-closed desktop defaults before P1 drivers are installed
+	if _ := sc.app.dispatch_command(adapters.command_geolocation_get_current_position, '{}') {
+		assert false, 'expected geolocation to fail closed without mobile driver on desktop'
+	}
+	if _ := sc.app.dispatch_command(adapters.command_keyboard_show, '') {
+		assert false, 'expected keyboard.show to fail closed without mobile driver on desktop'
+	}
+	if _ := sc.app.dispatch_command(adapters.command_camera_capture_photo, '{}') {
+		assert false, 'expected camera.capture_photo to fail closed without mobile driver on desktop'
+	}
+	if _ := sc.app.dispatch_command(adapters.command_webview_capture_snapshot, '{"format":"bmp"}') {
+		assert false, 'expected capture_snapshot to reject invalid format'
+	}
+
+	geolocation.set_driver_for_test(fn (_opts geolocation.PositionOptions) !geolocation.Position {
+		return geolocation.Position{
+			latitude:  37.7749
+			longitude: -122.4194
+			accuracy:  5.0
+		}
+	}, fn (_opts geolocation.PositionOptions, cb geolocation.WatchCallback) !string {
+		cb(geolocation.WatchUpdate{
+			watch_id: 'w-1'
+			position: geolocation.Position{
+				latitude:  37.775
+				longitude: -122.4195
+			}
+		})
+		return 'w-1'
+	}, fn (watch_id string) !bool {
+		return watch_id == 'w-1'
+	})
+	keyboard.set_driver_for_test(fn () ! {}, fn () ! {}, fn (_mode keyboard.ResizeMode) ! {})
+	camera.set_driver_for_test(fn (_opts camera.CaptureOptions) !camera.CaptureResult {
+		return camera.CaptureResult{
+			assets: [
+				camera.MediaAsset{
+					path:      '/sandbox/shot.jpg'
+					mime_type: 'image/jpeg'
+				},
+			]
+		}
+	}, fn (_opts camera.PickOptions) !camera.CaptureResult {
+		return camera.CaptureResult{
+			assets: [
+				camera.MediaAsset{
+					path:      '/sandbox/pick.png'
+					mime_type: 'image/png'
+				},
+			]
+		}
+	}, fn (_opts camera.BarcodeOptions) !camera.BarcodeResult {
+		return camera.BarcodeResult{
+			value:  'https://vulpi.dev'
+			format: 'qr'
+		}
+	})
+	defer {
+		geolocation.set_driver_for_test(none, none, none)
+		keyboard.set_driver_for_test(none, none, none)
+		camera.set_driver_for_test(none, none, none)
+	}
+
+	geo := sc.app.dispatch_command(adapters.command_geolocation_get_current_position, '{"enable_high_accuracy":true}')!
+	assert geo.contains('37.7749')
+	w := sc.app.dispatch_command(adapters.command_geolocation_watch_position, '{"channel_id":"geo-smoke"}')!
+	assert w.contains('"watch_id":"w-1"')
+	clr := sc.app.dispatch_command(adapters.command_geolocation_clear_watch, '{"watch_id":"w-1"}')!
+	assert clr.contains('"cleared":true')
+
+	assert sc.app.dispatch_command(adapters.command_keyboard_show, '')! == '{"ok":true}'
+	kbd_mode := sc.app.dispatch_command(adapters.command_keyboard_set_resize_mode, '{"mode":"ionic"}')!
+	assert kbd_mode.contains('"mode":"ionic"')
+	assert sc.app.dispatch_command(adapters.command_keyboard_hide, '')! == '{"ok":true}'
+
+	photo := sc.app.dispatch_command(adapters.command_camera_capture_photo, '{"quality":90}')!
+	assert photo.contains('/sandbox/shot.jpg')
+	picked := sc.app.dispatch_command(adapters.command_camera_pick_image, '{"limit":2}')!
+	assert picked.contains('/sandbox/pick.png')
+	qr := sc.app.dispatch_command(adapters.command_camera_scan_barcode, '{"formats":["qr"]}')!
+	assert qr.contains('https://vulpi.dev')
 }
 
 fn test_showcase_deny_by_default_capabilities() {

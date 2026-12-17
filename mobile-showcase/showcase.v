@@ -79,6 +79,24 @@ pub:
 	chime_asset_url  string
 }
 
+struct MockShowcaseSnapshotHost {}
+
+fn (mut h MockShowcaseSnapshotHost) capture_snapshot(_window_id int, inp hosts.SnapshotInput) !hosts.SnapshotPayload {
+	_ = h
+	fmt := if inp.format.trim_space().to_lower() in ['jpeg', 'jpg'] {
+		'jpeg'
+	} else {
+		'png'
+	}
+	mime := if fmt == 'jpeg' { 'image/jpeg' } else { 'image/png' }
+	return hosts.SnapshotPayload{
+		format:    fmt
+		mime_type: mime
+		bytes_len: 8
+		data_b64:  'iVBORw0KGgo='
+	}
+}
+
 struct MockShowcaseMobileHost {
 	perms capabilities.PermissionSet
 mut:
@@ -160,9 +178,21 @@ pub fn showcase_granted_commands() []string {
 		adapters.command_share_share,
 		adapters.command_biometrics_is_available,
 		adapters.command_biometrics_authenticate,
+		adapters.command_geolocation_get_current_position,
+		adapters.command_geolocation_watch_position,
+		adapters.command_geolocation_clear_watch,
+		adapters.command_keyboard_show,
+		adapters.command_keyboard_hide,
+		adapters.command_keyboard_set_resize_mode,
+		adapters.command_camera_capture_photo,
+		adapters.command_camera_pick_image,
+		adapters.command_camera_scan_barcode,
 		adapters.command_window_set_status_bar,
+		adapters.command_webview_capture_snapshot,
 		'webview.permission.camera',
+		'webview.permission.geolocation',
 		'webview.permission.notifications',
+		'webview.permission.photos',
 		'webview.permission.biometrics',
 		adapters.command_asset_register,
 		adapters.command_grant_check,
@@ -276,6 +306,7 @@ pub fn build_app(backend runtime.Backend, cfg ShowcaseConfig) !&ShowcaseApp {
 	ads.set_mobile_host(MockShowcaseMobileHost{
 		perms: perms
 	})
+	ads.set_snapshot_host(MockShowcaseSnapshotHost{})
 	adapters.register_osinfo(mut router, ads)
 	adapters.register_power(mut router, ads)
 	adapters.register_connectivity(mut router, ads)
@@ -358,7 +389,17 @@ fn (mut s ShowcaseApp) register_commands() ! {
 		adapters.command_share_share,
 		adapters.command_biometrics_is_available,
 		adapters.command_biometrics_authenticate,
+		adapters.command_geolocation_get_current_position,
+		adapters.command_geolocation_watch_position,
+		adapters.command_geolocation_clear_watch,
+		adapters.command_keyboard_show,
+		adapters.command_keyboard_hide,
+		adapters.command_keyboard_set_resize_mode,
+		adapters.command_camera_capture_photo,
+		adapters.command_camera_pick_image,
+		adapters.command_camera_scan_barcode,
 		adapters.command_window_set_status_bar,
+		adapters.command_webview_capture_snapshot,
 	] {
 		c := adapter_cmd
 		s.app.register_command_handler(c, fn [st, c] (arg string) !string {
