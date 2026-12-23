@@ -21,7 +21,7 @@ npx @vulpi-apps/cli doctor
 Link the `vulpi` checkout root into `~/.vmodules` once:
 
 ```bash
-./setup.sh            # or: ./setup.sh /path/to/vulpi-apps/vulpi
+v run setup.vsh       # or: v run setup.vsh /path/to/vulpi-apps/vulpi
 ```
 
 CI dynamically resolves and checks out the latest `vulpi-apps/vulpi` release tag.

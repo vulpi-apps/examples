@@ -73,7 +73,7 @@ npx @vulpi-apps/cli dev --target android     # LAN HTTP server + terminal QR cod
 - **V-native module setup:** Install Vulpi or link a local `vulpi` checkout into `~/.vmodules`:
 
 ```bash
-./plugin-bridge/setup.sh
+v run plugin-bridge/setup.vsh
 ```
 
 CI checks out `vulpi-apps/vulpi` and verifies formatting, headless tests,
