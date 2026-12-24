@@ -6,26 +6,20 @@
 //
 // Usage: v run setup.vsh [path-to-vulpi-repo]
 // Default: $VULPI_REPO when set, or ~/.ai-workspace/repos/github.com/vulpi-apps/vulpi.
-
-fn print_usage() {
-	println('Usage: v run setup.vsh [path-to-vulpi-repo]')
-	println('')
-	println('Links the Vulpi framework repo root into ~/.vmodules/vulpi.')
-	println('Default: $VULPI_REPO when set, or ~/.ai-workspace/repos/github.com/vulpi-apps/vulpi.')
-}
+import flag
 
 fn main() {
-	mut raw_args := arguments()[1..].clone()
-	if raw_args.len > 0 && raw_args[0] == '--' {
-		raw_args = raw_args[1..].clone()
+	mut fp := flag.new_flag_parser(arguments())
+	fp.application('setup.vsh')
+	fp.description('Links the Vulpi framework repo root into ~/.vmodules/vulpi.\nDefault: \$VULPI_REPO when set, or ~/.ai-workspace/repos/github.com/vulpi-apps/vulpi.')
+	fp.arguments_description('[path-to-vulpi-repo]')
+	fp.skip_executable()
+	fp.limit_free_args(0, 1) or {
+		eprintln('setup: ${err.msg()}')
+		exit(2)
 	}
-	if raw_args.len > 0 && (raw_args[0] == '-h' || raw_args[0] == '--help') {
-		print_usage()
-		exit(0)
-	}
-	if raw_args.len > 1 {
-		eprintln('setup: expected at most one repository path argument')
-		print_usage()
+	free_args := fp.finalize() or {
+		eprintln('setup: ${err.msg()}')
 		exit(2)
 	}
 
@@ -33,8 +27,8 @@ fn main() {
 	default_repo := join_path(home, '.ai-workspace', 'repos', 'github.com', 'vulpi-apps',
 		'vulpi')
 	env_repo := getenv('VULPI_REPO')
-	raw_repo := if raw_args.len == 1 && raw_args[0] != '' {
-		raw_args[0]
+	raw_repo := if free_args.len == 1 && free_args[0] != '' {
+		free_args[0]
 	} else if env_repo != '' {
 		env_repo
 	} else {
