@@ -1,10 +1,10 @@
 module main
 
+import json2
 import os
 import vulpi.plugins.fs
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 fn make_pg_dir(name string) string {
 	dir := os.join_path(os.temp_dir(), 'vulpi_pg_${name}_${os.getpid()}')

@@ -3,6 +3,7 @@
 // `BinaryStore` (`vulpi://ipc-bin/`) wiring for `mobile-showcase`.
 module main
 
+import json2
 import math
 import os
 import vulpi.capabilities
@@ -18,7 +19,6 @@ import vulpi.plugins.power
 import vulpi.plugins.share
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 pub const showcase_window = 'main'
 pub const showcase_origin = 'vulpi://app'

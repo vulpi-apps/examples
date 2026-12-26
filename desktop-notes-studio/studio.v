@@ -2,6 +2,7 @@
 // plugin wiring, and native desktop configuration for Desktop Notes Studio.
 module main
 
+import json2
 import vulpi.capabilities
 import vulpi.ipc
 import vulpi.plugins.fs
@@ -11,7 +12,6 @@ import vulpi.plugins.process_info
 import vulpi.plugins.storage
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 pub const studio_window = 'main'
 pub const studio_origin = 'vulpi://app'
