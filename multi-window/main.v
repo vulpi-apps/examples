@@ -56,8 +56,25 @@ if (window.__vulpi__ && typeof window.__vulpi__.listen === "function") {
 // `Inspector` window through `backend`. When `close_after` is true it
 // destroys them in reverse creation order (`Inspector`, then `Main`).
 pub fn create_window_pair(mut backend runtime.Backend, close_after bool) ![]int {
-	main_id := backend.create_window('Main', 800, 600)!
-	inspector_id := backend.create_window('Inspector', 400, 600)!
+	mut main_id := 0
+	mut inspector_id := 0
+	if mut backend is runtime.WebviewBackend {
+		main_id = backend.create_window_with(runtime.WindowCreateOptions{
+			label:  multi_window_name
+			title:  'Main'
+			width:  800
+			height: 600
+		})!
+		inspector_id = backend.create_window_with(runtime.WindowCreateOptions{
+			label:  'inspector'
+			title:  'Inspector'
+			width:  400
+			height: 600
+		})!
+	} else {
+		main_id = backend.create_window('Main', 800, 600)!
+		inspector_id = backend.create_window('Inspector', 400, 600)!
+	}
 	if close_after {
 		backend.destroy_window(inspector_id)!
 		backend.destroy_window(main_id)!
