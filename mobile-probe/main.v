@@ -9,8 +9,8 @@
 // deny-by-default capability checks headlessly via `runtime.MockBackend`.
 module main
 
+import json2
 import os
-import x.json2
 import vulpi.capabilities
 import vulpi.ipc
 import vulpi.plugins.adapters

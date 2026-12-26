@@ -1,9 +1,9 @@
 module main
 
+import json2
 import os
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 fn make_media_dirs(name string) (string, string, string) {
 	base := os.join_path(os.temp_dir(), 'vulpi_mm_${name}_${os.getpid()}')

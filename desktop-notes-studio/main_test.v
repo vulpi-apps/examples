@@ -1,12 +1,12 @@
 module main
 
+import json2
 import os
 import vulpi.capabilities
 import vulpi.ipc
 import vulpi.plugins.log
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 fn make_studio_dirs(name string) (string, string, string) {
 	base := os.join_path(os.temp_dir(), 'vulpi_studio_${name}_${os.getpid()}')

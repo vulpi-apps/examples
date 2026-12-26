@@ -4,6 +4,7 @@
 // for Reference App B (`ai-app-playground`).
 module main
 
+import json2
 import os
 import vulpi.capabilities
 import vulpi.ipc
@@ -13,7 +14,6 @@ import vulpi.plugins.fs
 import vulpi.plugins.log
 import vulpi.runtime
 import vulpi.webview
-import x.json2
 
 pub const playground_window = 'main'
 pub const playground_origin = 'vulpi://app'

@@ -4,6 +4,7 @@
 // Reference App A (`multimedia-studio`).
 module main
 
+import json2
 import math
 import os
 import vulpi.capabilities
@@ -15,7 +16,6 @@ import vulpi.plugins.paths
 import vulpi.runtime
 import vulpi.webview
 import vulpi.window
-import x.json2
 
 pub const studio_window = 'main'
 pub const studio_origin = 'vulpi://app'

@@ -4,6 +4,7 @@
 // Reference App C (`streaming-workbench`).
 module main
 
+import json2
 import net
 import os
 import time
@@ -16,7 +17,6 @@ import vulpi.plugins.idle
 import vulpi.plugins.log
 import vulpi.plugins.opener
 import vulpi.runtime
-import x.json2
 
 pub const wb_window = 'main'
 pub const wb_origin = 'vulpi://app'

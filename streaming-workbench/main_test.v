@@ -1,10 +1,10 @@
 module main
 
+import json2
 import os
 import vulpi.plugins.adapters
 import vulpi.plugins.http
 import vulpi.runtime
-import x.json2
 
 fn make_wb_dir(name string) string {
 	dir := os.join_path(os.temp_dir(), 'vulpi_wb_${name}_${os.getpid()}')
